@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+from uuid import uuid4
+
+import yaml
+
+from llm.config import LLMConfig, load_llm_config
+from llm.gateway import ChatClient, LLMGateway, OpenAICompatibleClient
+from orchestrator.artifacts import ArtifactStore
+from orchestrator.audit import AuditLog
+from orchestrator.bus import InMemoryBus
+from orchestrator.human import HumanGateway
+from orchestrator.idempotency import IdempotencyStore
+from orchestrator.mock_agents import MockAgents
+from orchestrator.paths import CONFIG_DIR
+from orchestrator.real_agents import RealAgents
+from orchestrator.timeout import TimeoutScheduler
+from orchestrator.validator import SchemaValidator
+
+
+def load_config() -> dict[str, Any]:
+    with (CONFIG_DIR / "orchestrator.yaml").open(encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    return data.get("orchestrator", data)
+
+
+@dataclass
+class Runtime:
+    mock: bool = True
+    human: HumanGateway | None = None
+    artifacts_root: Path | None = None
+    audit_path: Path | None = None
+    idempotency_path: Path | None = None
+    reviewer_always_fail: bool = False
+    llm_client: Optional[ChatClient] = None
+    llm_config: Optional[LLMConfig] = None
+    validator: SchemaValidator = field(default_factory=SchemaValidator)
+    artifacts: ArtifactStore = field(init=False)
+    audit: AuditLog = field(init=False)
+    bus: InMemoryBus = field(default_factory=InMemoryBus)
+    idempotency: IdempotencyStore = field(init=False)
+    agents: Any = field(init=False)
+    gateway: Optional[LLMGateway] = field(init=False, default=None)
+    timeout: TimeoutScheduler = field(init=False)
+    config: dict[str, Any] = field(default_factory=load_config)
+
+    def __post_init__(self) -> None:
+        self.artifacts = ArtifactStore(self.artifacts_root)
+        self.audit = AuditLog(self.audit_path)
+        self.idempotency = IdempotencyStore(self.idempotency_path)
+        self.timeout = TimeoutScheduler(float(self.config.get("state_timeout_seconds", 600)))
+        if self.mock:
+            self.agents = MockAgents(reviewer_always_fail=self.reviewer_always_fail)
+            self.gateway = None
+            return
+
+        config = self.llm_config or load_llm_config()
+        if self.llm_client is None:
+            config.require()
+            self.llm_client = OpenAICompatibleClient(config)
+        elif not config.models.get("requirement_reviewer"):
+            config.models = {
+                "requirement_reviewer": "fake-requirement-reviewer",
+                "test_case_writer": "fake-test-case-writer",
+                "test_case_reviewer": "fake-test-case-reviewer",
+            }
+        self.llm_config = config
+        self.gateway = LLMGateway(
+            client=self.llm_client,
+            config=config,
+            validator=self.validator,
+            artifacts=self.artifacts,
+            audit=self.audit,
+        )
+        self.agents = RealAgents(self.gateway)
+
+    def new_workflow_id(self) -> str:
+        return f"wf-{uuid4().hex[:10]}"

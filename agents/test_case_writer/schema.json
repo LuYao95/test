@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestCaseGenerationOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "generation_status",
+    "doc_ref",
+    "case_set_ref",
+    "assumptions_used",
+    "cases",
+    "traceability_matrix",
+    "coverage_summary"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_role": { "const": "test_case_writer" },
+    "generation_status": {
+      "type": "string",
+      "enum": ["draft_ready", "partial", "blocked_by_requirement"]
+    },
+    "doc_ref": { "type": "string", "minLength": 1 },
+    "case_set_ref": { "type": "string", "minLength": 1 },
+    "assumptions_used": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "title",
+          "requirement_refs",
+          "priority",
+          "coverage_type",
+          "preconditions",
+          "steps",
+          "expected_results",
+          "test_data",
+          "assumption_flags"
+        ],
+        "properties": {
+          "case_id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string" },
+          "requirement_refs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1
+          },
+          "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+          "coverage_type": {
+            "type": "string",
+            "enum": ["normal", "boundary", "negative", "permission", "performance", "other"]
+          },
+          "preconditions": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "steps": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1
+          },
+          "expected_results": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1
+          },
+          "test_data": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "assumption_flags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "traceability_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement_id", "case_ids"],
+        "properties": {
+          "requirement_id": { "type": "string" },
+          "case_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "coverage_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["normal", "boundary", "negative", "permission", "other"],
+      "properties": {
+        "normal": { "type": "integer", "minimum": 0 },
+        "boundary": { "type": "integer", "minimum": 0 },
+        "negative": { "type": "integer", "minimum": 0 },
+        "permission": { "type": "integer", "minimum": 0 },
+        "other": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+requirement_reviewer:
+  mode: mock
+  prompt: agents/requirement_reviewer/prompt.txt
+  schema: agents/requirement_reviewer/schema.json
+  client: agents/requirement_reviewer/client.py
+test_case_writer:
+  mode: mock
+  prompt: agents/test_case_writer/prompt.txt
+  schema: agents/test_case_writer/schema.json
+  client: agents/test_case_writer/client.py
+test_case_reviewer:
+  mode: mock
+  prompt: agents/test_case_reviewer/prompt.txt
+  schema: agents/test_case_reviewer/schema.json
+  client: agents/test_case_reviewer/client.py
+llm:
+  provider: openai_compatible
+  provider_env: MAS_LLM_PROVIDER
+  api_key_env: MAS_LLM_API_KEY
+  base_url_env: MAS_LLM_BASE_URL
+  timeout_env: MAS_LLM_TIMEOUT_SECONDS
+  max_retries_env: MAS_LLM_MAX_RETRIES
+  temperature_env: MAS_LLM_TEMPERATURE
+  trace_raw_output_env: MAS_LLM_TRACE_RAW_OUTPUT
+  models:
+    requirement_reviewer: MAS_LLM_MODEL_REQUIREMENT_REVIEWER
+    test_case_writer: MAS_LLM_MODEL_TEST_CASE_WRITER
+    test_case_reviewer: MAS_LLM_MODEL_TEST_CASE_REVIEWER
+  temperature: 0

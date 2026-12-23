@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RequirementReviewOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "review_id",
+    "doc_ref",
+    "overall_status",
+    "issues",
+    "blocking_count",
+    "major_count",
+    "minor_count",
+    "clarification_questions",
+    "unverified_assumptions"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_role": { "const": "requirement_reviewer" },
+    "review_id": { "type": "string", "minLength": 1 },
+    "doc_ref": { "type": "string", "minLength": 1 },
+    "overall_status": {
+      "type": "string",
+      "enum": ["blocked", "clear", "partial"]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "issue_id",
+          "severity",
+          "location",
+          "description",
+          "impact",
+          "suggested_clarification"
+        ],
+        "properties": {
+          "issue_id": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] },
+          "location": { "type": "string" },
+          "description": { "type": "string" },
+          "impact": { "type": "string" },
+          "suggested_clarification": { "type": "string" }
+        }
+      }
+    },
+    "blocking_count": { "type": "integer", "minimum": 0 },
+    "major_count": { "type": "integer", "minimum": 0 },
+    "minor_count": { "type": "integer", "minimum": 0 },
+    "clarification_questions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "unverified_assumptions": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+# 产品文档审查与测试用例生成多智能体协作系统
+
+当前已完成阶段 B 真实 LLM PoC，并补上阶段 C 的超时、幂等持久化和审计回溯。默认仍走 Mock；配置 `.env` 后可用 `--real-llm`。
+
+## 角色
+
+- `requirement_reviewer`：审查产品文档，输出 `overall_status`
+- `test_case_writer`：编写测试用例，输出 `generation_status`
+- `test_case_reviewer`：审查用例，输出 `verdict`
+- 编排器：只读上述封闭字段做路由，Agent 之间不直连
+
+人类只介入阻塞澄清、最终验收和异常裁决。
+
+## 环境
+
+- Python 3.9+（规格建议 3.11+；当前环境可用 3.9）
+- 依赖见 `requirements.txt`
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+真实 LLM 需要配置。可复制 `config/llm.env.example` 为项目根目录 `.env`，程序启动时会自动读取。不要把 API Key 写进仓库或日志。
+
+## 运行
+
+Mock 交互式人类门禁：
+
+```bash
+python -m orchestrator.run --doc examples/sample_doc.md --mock
+```
+
+Mock 无人值守：
+
+```bash
+python -m orchestrator.run --doc examples/sample_doc.md --mock --auto-human
+```
+
+真实 LLM：
+
+```bash
+python -m orchestrator.run --doc examples/sample_doc.md --real-llm
+```
+
+`--real-llm` 缺少必要环境变量时会直接报错，不会静默回退到 Mock。模型输出必须通过现有 Schema；失败会重试一次，再失败进入人工升级。
+
+## 测试
+
+```bash
+pytest tests/ -v
+```
+
+默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。
+
+Agent 在 `REQ_REVIEW_RUNNING` / `CASE_GEN_RUNNING` / `CASE_REVIEW_RUNNING` 超时后会重试一次，再失败升级人工。
+
+Mock 主路径：`blocked → 澄清 → 编写 → 审查 fail → 修订 → 审查 pass → 最终验收`。
+
+## 目录
+
+- `agents/*/prompt.txt`、`schema.json`、`client.py`：角色契约与真实调用封装
+- `llm/`：LLM 网关、配置、Fake/OpenAI 兼容客户端
+- `schemas/`：消息信封、人类决策、工件引用
+- `orchestrator/`：状态机、校验、工件、审计、幂等、超时调度
+- `artifacts/{workflow_id}/`：不可变工件
+- `artifacts/{workflow_id}/llm_traces/`：真实/Fake LLM 调用追踪
+- `logs/audit.jsonl`：审计日志

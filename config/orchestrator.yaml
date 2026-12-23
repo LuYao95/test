@@ -1,0 +1,10 @@
+orchestrator:
+  max_revision_attempts: 3
+  max_clarification_rounds: 2
+  state_timeout_seconds: 600
+  timeout_retries: 1
+  schema_validation: strict
+  idempotency_store: sqlite
+  artifact_store: local
+  audit_log: append_only
+  mock_default: true

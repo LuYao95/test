@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+artifacts/**
+!artifacts/.gitkeep
+logs/**
+!logs/.gitkeep
+*.sqlite
+*.sqlite3
+.idea/
+.vscode/
+.env
+

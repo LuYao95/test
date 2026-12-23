@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrchestrationMessageEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "workflow_id",
+    "correlation_id",
+    "event_type",
+    "source",
+    "target",
+    "occurred_at",
+    "attempt",
+    "requires_human",
+    "artifact_refs",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "message_id": { "type": "string", "minLength": 1 },
+    "workflow_id": { "type": "string", "minLength": 1 },
+    "correlation_id": { "type": "string", "minLength": 1 },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "doc.ingested",
+        "req_review.requested",
+        "req_review.completed",
+        "clarification.requested",
+        "clarification.provided",
+        "case_gen.requested",
+        "case_gen.completed",
+        "case_review.requested",
+        "case_review.completed",
+        "revision.requested",
+        "human_escalation.requested",
+        "human_decision.provided",
+        "workflow.completed",
+        "workflow.failed"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "requirement_reviewer",
+        "test_case_writer",
+        "test_case_reviewer",
+        "human"
+      ]
+    },
+    "target": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "requirement_reviewer",
+        "test_case_writer",
+        "test_case_reviewer",
+        "human",
+        "broadcast"
+      ]
+    },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "requires_human": { "type": "boolean" },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "ref", "version"],
+        "properties": {
+          "type": { "type": "string" },
+          "ref": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "payload": { "type": "object" }
+  }
+}

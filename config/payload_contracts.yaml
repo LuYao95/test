@@ -1,0 +1,53 @@
+doc.ingested:
+  - doc_ref
+  - doc_version
+req_review.requested:
+  - doc_ref
+  - doc_version
+req_review.completed:
+  - review_id
+  - overall_status
+  - blocking_count
+  - artifact_ref
+clarification.requested:
+  - review_id
+  - blocking_issue_ids
+  - questions
+  - artifact_ref
+clarification.provided:
+  - review_id
+  - resolved_issue_ids
+  - answers_artifact_ref
+case_gen.requested:
+  - doc_ref
+  - review_id
+  - clarification_ref
+  - assumptions_ref
+case_gen.completed:
+  - case_set_ref
+  - generation_status
+  - artifact_ref
+case_review.requested:
+  - review_id
+  - doc_ref
+  - case_set_ref
+case_review.completed:
+  - review_id
+  - verdict
+  - return_count
+  - artifact_ref
+revision.requested:
+  - case_set_ref
+  - return_items_ref
+  - attempt
+human_escalation.requested:
+  - source_agent
+  - reason
+  - artifact_refs
+human_decision.provided:
+  - decision
+  - notes
+workflow.completed:
+  - final_artifact_refs
+workflow.failed:
+  - reason

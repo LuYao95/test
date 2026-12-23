@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestCaseReviewOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "review_id",
+    "reviewed_case_set_ref",
+    "doc_ref",
+    "verdict",
+    "coverage_matrix",
+    "gaps",
+    "defects",
+    "redundancies",
+    "return_items",
+    "human_escalation_reason"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_role": { "const": "test_case_reviewer" },
+    "review_id": { "type": "string", "minLength": 1 },
+    "reviewed_case_set_ref": { "type": "string", "minLength": 1 },
+    "doc_ref": { "type": "string", "minLength": 1 },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "fail", "needs_human"]
+    },
+    "coverage_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement_ref", "coverage_type", "case_ids", "status"],
+        "properties": {
+          "requirement_ref": { "type": "string" },
+          "coverage_type": {
+            "type": "string",
+            "enum": ["normal", "boundary", "negative", "permission", "performance", "other"]
+          },
+          "case_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "status": { "type": "string", "enum": ["covered", "missing", "partial"] }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement_ref", "gap_type", "detail", "suggested_fix"],
+        "properties": {
+          "requirement_ref": { "type": "string" },
+          "gap_type": {
+            "type": "string",
+            "enum": [
+              "missing_case",
+              "weak_case",
+              "ambiguous_requirement",
+              "unverifiable_expectation",
+              "other"
+            ]
+          },
+          "detail": { "type": "string" },
+          "suggested_fix": { "type": "string" }
+        }
+      }
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "defect_type", "detail", "suggested_fix"],
+        "properties": {
+          "case_id": { "type": "string" },
+          "defect_type": {
+            "type": "string",
+            "enum": [
+              "non_deterministic_expectation",
+              "unexecutable_step",
+              "contradiction_with_requirement",
+              "missing_precondition",
+              "other"
+            ]
+          },
+          "detail": { "type": "string" },
+          "suggested_fix": { "type": "string" }
+        }
+      }
+    },
+    "redundancies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_ids", "reason"],
+        "properties": {
+          "case_ids": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 2
+          },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "return_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target_type", "target_id", "reason", "suggested_fix"],
+        "properties": {
+          "target_type": { "type": "string", "enum": ["case", "requirement"] },
+          "target_id": { "type": "string" },
+          "reason": { "type": "string" },
+          "suggested_fix": { "type": "string" }
+        }
+      }
+    },
+    "human_escalation_reason": {
+      "type": ["string", "null"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "verdict": { "const": "pass" } },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": { "coverage_matrix": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "verdict": { "const": "fail" } },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": { "return_items": { "minItems": 1 } }
+      }
+    }
+  ]
+}

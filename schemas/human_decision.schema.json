@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HumanDecision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision_id", "workflow_id", "decision", "notes", "decided_at"],
+  "properties": {
+    "decision_id": { "type": "string", "minLength": 1 },
+    "workflow_id": { "type": "string", "minLength": 1 },
+    "decision": {
+      "type": "string",
+      "enum": ["approve", "reject", "revise", "resolve"]
+    },
+    "notes": { "type": "string" },
+    "decided_at": { "type": "string", "format": "date-time" },
+    "answered_issue_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
