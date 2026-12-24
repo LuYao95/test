@@ -37,6 +37,7 @@ class Runtime:
     artifacts_root: Path | None = None
     audit_path: Path | None = None
     idempotency_path: Path | None = None
+    timeout_path: Path | None = None
     reviewer_always_fail: bool = False
     llm_client: Optional[ChatClient] = None
     llm_config: Optional[LLMConfig] = None
@@ -54,7 +55,15 @@ class Runtime:
         self.artifacts = ArtifactStore(self.artifacts_root)
         self.audit = AuditLog(self.audit_path)
         self.idempotency = IdempotencyStore(self.idempotency_path)
-        self.timeout = TimeoutScheduler(float(self.config.get("state_timeout_seconds", 600)))
+        timeout_path = self.timeout_path
+        if timeout_path is None and self.idempotency_path is not None:
+            timeout_path = Path(self.idempotency_path).with_name("timeouts.sqlite")
+        elif timeout_path is None and self.audit_path is not None:
+            timeout_path = Path(self.audit_path).with_name("timeouts.sqlite")
+        self.timeout = TimeoutScheduler(
+            float(self.config.get("state_timeout_seconds", 600)),
+            path=timeout_path,
+        )
         if self.mock:
             agents = MockAgents(reviewer_always_fail=self.reviewer_always_fail)
             slow_seconds = float(os.environ.get("MAS_SLOW_AGENT_SECONDS") or 0)

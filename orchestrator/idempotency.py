@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import time
 from pathlib import Path
 
 from orchestrator.paths import LOGS_DIR
@@ -17,10 +18,19 @@ class IdempotencyStore:
             self._ensure_schema(conn)
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.path, timeout=SQLITE_TIMEOUT_SECONDS)
-        conn.execute("PRAGMA busy_timeout = 30000")
-        conn.execute("PRAGMA journal_mode = WAL")
-        return conn
+        last_error = None
+        for _ in range(50):
+            try:
+                conn = sqlite3.connect(self.path, timeout=SQLITE_TIMEOUT_SECONDS)
+                conn.execute("PRAGMA busy_timeout = 30000")
+                conn.execute("PRAGMA journal_mode = WAL")
+                return conn
+            except sqlite3.OperationalError as exc:
+                last_error = exc
+                if "locked" not in str(exc).lower():
+                    raise
+                time.sleep(0.05)
+        raise last_error
 
     def _ensure_schema(self, conn: sqlite3.Connection) -> None:
         row = conn.execute(

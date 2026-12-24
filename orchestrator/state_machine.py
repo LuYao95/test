@@ -697,6 +697,7 @@ class Orchestrator:
     ) -> dict[str, Any]:
         self.tick_timeouts()
         self.runtime.timeout.enter(workflow_id, state_name)
+        self.runtime.timeout.heartbeat(workflow_id)
         retries = int(self.runtime.config.get("timeout_retries", 1))
         try:
             return self.runtime.timeout.call(role, fn, retries=retries)

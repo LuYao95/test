@@ -12,14 +12,31 @@ from orchestrator.state_machine import Orchestrator
 
 
 def run_workflow_job(job: dict[str, Any]) -> dict[str, Any]:
-    runtime = Runtime(
-        mock=bool(job.get("mock", True)),
-        human=ScriptedHumanGateway(),
-        artifacts_root=Path(job["artifacts_root"]),
-        audit_path=Path(job["audit_path"]),
-        idempotency_path=Path(job["idempotency_path"]),
-    )
+    runtime = None
     try:
+        runtime = Runtime(
+            mock=bool(job.get("mock", True)),
+            human=ScriptedHumanGateway(),
+            artifacts_root=Path(job["artifacts_root"]),
+            audit_path=Path(job["audit_path"]),
+            idempotency_path=Path(job["idempotency_path"]),
+        )
+        if job.get("state_timeout_seconds") is not None:
+            runtime.config["state_timeout_seconds"] = float(job["state_timeout_seconds"])
+            runtime.timeout.timeout_seconds = float(job["state_timeout_seconds"])
+        if job.get("timeout_retries") is not None:
+            runtime.config["timeout_retries"] = int(job["timeout_retries"])
+        if float(job.get("slow_review_seconds") or 0) > 0:
+            import time
+
+            original = runtime.agents.requirement_reviewer
+            delay = float(job["slow_review_seconds"])
+
+            def _slow_review(doc_ref: str, doc_text: str, workflow_id: str = "") -> dict[str, Any]:
+                time.sleep(delay)
+                return original(doc_ref, doc_text, workflow_id=workflow_id)
+
+            runtime.agents.requirement_reviewer = _slow_review
         result = Orchestrator(runtime).run(job["doc_path"], workflow_id=job["workflow_id"])
         bus_history = list(runtime.bus.history)
         runtime.artifacts.write_json(job["workflow_id"], "bus_history.json", bus_history, version="1")
@@ -37,7 +54,9 @@ def run_workflow_job(job: dict[str, Any]) -> dict[str, Any]:
             "state": "FAILED",
             "correlation_id": f"corr-{job['workflow_id']}",
             "pid": os.getpid(),
-            "bus_workflow_ids": [item.get("workflow_id") for item in runtime.bus.history],
+            "bus_workflow_ids": [
+                item.get("workflow_id") for item in (runtime.bus.history if runtime is not None else [])
+            ],
             "error": f"{type(exc).__name__}: {exc}",
         }
 
