@@ -18,3 +18,6 @@ class InMemoryBus:
             handler(envelope)
         for handler in self._subscribers.get("*", []):
             handler(envelope)
+
+    def history_for(self, workflow_id: str) -> list[dict[str, Any]]:
+        return [item for item in self.history if item.get("workflow_id") == workflow_id]

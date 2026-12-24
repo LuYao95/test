@@ -62,4 +62,31 @@ def test_duplicate_message_id_is_ignored(orchestrator: Orchestrator, runtime: Ru
     )
     assert orchestrator._accept(envelope) is True
     assert orchestrator._accept(envelope) is False
-    assert runtime.idempotency.seen("msg-dup-1") is True
+    assert runtime.idempotency.seen("wf-dup", "msg-dup-1") is True
+
+
+def test_same_message_id_in_another_workflow_is_accepted(
+    orchestrator: Orchestrator, runtime: Runtime
+) -> None:
+    first = make_envelope(
+        workflow_id="wf-dup-a",
+        correlation_id="corr-dup-a",
+        event_type="doc.ingested",
+        source="human",
+        target="orchestrator",
+        payload={"doc_ref": "artifacts/wf-dup-a/doc/v1/product_doc.md", "doc_version": "1"},
+        message_id="msg-shared-1",
+    )
+    second = make_envelope(
+        workflow_id="wf-dup-b",
+        correlation_id="corr-dup-b",
+        event_type="doc.ingested",
+        source="human",
+        target="orchestrator",
+        payload={"doc_ref": "artifacts/wf-dup-b/doc/v1/product_doc.md", "doc_version": "1"},
+        message_id="msg-shared-1",
+    )
+    assert orchestrator._accept(first) is True
+    assert orchestrator._accept(second) is True
+    assert runtime.idempotency.seen("wf-dup-a", "msg-shared-1") is True
+    assert runtime.idempotency.seen("wf-dup-b", "msg-shared-1") is True

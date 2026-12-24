@@ -1,13 +1,13 @@
 # D0 阶段正式评审结论
 
-结论：D0 收口完成，可进入阶段 D 实施。
+结论：D0 收口完成，可进入阶段 D 的 D1 实施；阶段 D 其余范围不并行开工。
 
 运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`  
 当前远程 `master`：docs-only 领先运行时基线  
 GitHub 默认分支：`master`  
-阶段 D 实施：尚未开始。D1 优先做多 workflow 隔离和幂等键。
+阶段 D 实施：仅进入 D1，做多 workflow 隔离和幂等键。Web/IM、存储替换、可调度超时不并行开工。
 
-本结论依据 DeepSeek 对 D0 执行证据的判定落库：默认分支关闭后，更新本文件并解除 D0 实施禁令。实现侧不能直接与 DeepSeek 对话。阶段 D 代码尚未改动。
+本结论依据 DeepSeek 对 D0 执行证据的判定落库：默认分支关闭后，更新本文件并解除 D0 实施禁令。实现侧不能直接与 DeepSeek 对话。D1 已按限定范围实施，结论见 `docs/d1-formal-review-conclusion.md`。
 
 ## 通过依据
 
@@ -40,10 +40,10 @@ GitHub 默认分支：`master`
 ## 分阶段范围
 
 - D0：只评审，不实施。现已收口。
-- D1：优先做多 workflow 隔离和幂等键。
+- D1：只做多 workflow 隔离和 `workflow_id + message_id` 幂等键。完成标准见 `docs/d1-acceptance.md`。
 - 其后才考虑人类队列 Web/IM、存储替换、可调度超时。
 
-当前尚未实施：多 workflow 并行、Web/IM、Redis/S3、可调度超时。
+当前不并行开工：Web/IM、Redis/S3、可调度超时。`main` 仍保留为历史分支，不等于已删除。
 
 ## 回滚方案
 
@@ -97,8 +97,8 @@ python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-h
 
 | 前置项 | 状态 | 说明 |
 |---|---|---|
-| 多 workflow 隔离 | 已关闭 | `docs/d0-phase-d-design.md` 第 2 节已覆盖；D0 只评审不实施 |
-| 幂等键 | 已关闭 | 设计已确认 `workflow_id + message_id`；当前实现仍是单进程 `message_id` |
+| 多 workflow 隔离 | 已关闭 | D0 设计已确认；D1 已实现同 Runtime 连续运行隔离，未做分布式并行调度 |
+| 幂等键 | 已关闭 | D1 已改为 `(workflow_id, message_id)`；旧库迁移到 `legacy` 分区 |
 | Web/IM | 已关闭 | 设计已确认人类队列接口与 CLI 兼容；当前仍是 CLI |
 | 存储替换 | 已关闭 | 设计已确认本地文件到对象存储/消息总线的替换点；当前仍是本地文件 |
 | 可调度超时 | 已关闭 | 设计已确认从单进程同步改为可调度；当前仍是单进程超时 |
@@ -110,12 +110,13 @@ python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-h
 | 默认分支 | 已关闭 | GitHub 默认分支已切到 `master`；未 force push `main` |
 | 宽文档正常 fail 样本 | 已关闭 | `wf-d0-wide-fail`：`generation_status=draft_ready`，`verdict=fail`，无误 pass |
 
-据此，D0 前置项全部关闭。阶段 D 可以按分阶段范围开工，但当前尚未实施。
+据此，D0 前置项全部关闭。阶段 D 仅进入 D1。Web/IM、存储替换、可调度超时仍未实施。
 
 ## 当前未关闭项
 
 - 无 D0 前置未关闭项。
-- 阶段 D 实施尚未开始。
+- D1 代码已在工作区实现，待提交评审。
+- Web/IM、存储替换、可调度超时不在 D1 范围。
 
 ## 责任与时限
 

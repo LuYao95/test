@@ -17,6 +17,10 @@ class ArtifactStore:
         path.mkdir(parents=True, exist_ok=True)
         return path
 
+    def workflow_exists(self, workflow_id: str) -> bool:
+        path = self.root / workflow_id
+        return path.exists() and any(path.iterdir())
+
     def write_text(self, workflow_id: str, relative: str, content: str, version: str = "1") -> dict[str, str]:
         path = self.workflow_dir(workflow_id) / relative
         path.parent.mkdir(parents=True, exist_ok=True)

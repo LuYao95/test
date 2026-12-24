@@ -4,23 +4,25 @@
 
 ## 当前阶段
 
-阶段 C++ 为**有条件收口 / 工程收口**，不是稳定质量封版。P1 有条件通过。`wf-p1-clarify-4` 漏检已补运行时校验，并完成真实回归。阶段 D 实施尚未开始。
+阶段 C++ 为**有条件收口 / 工程收口**，不是稳定质量封版。P1 有条件通过。`wf-p1-clarify-4` 漏检已补运行时校验，并完成真实回归。D0 已收口。当前只做 D1：多 workflow 隔离和幂等键。
 
 - 真实路径验收证据绑定 `mvp-0.3.1-real-hardening` / `b9da4ef`
 - `mvp-0.3.2-real-hardening` / `49f9d7e` 为补测与文档基线
 - P1 运行时基线：`bd950cd` / `mvp-0.3.3-real-hardening`
 - clarify-4 修复后的运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`
 - 默认仍走 Mock；配置 `.env` 后可用 `--real-llm`
-- D0 正式结论见 `docs/d0-formal-review-conclusion.md`：D0 收口完成，可进入阶段 D 实施
+- D0 正式结论见 `docs/d0-formal-review-conclusion.md`：D0 收口完成，可进入阶段 D 的 D1 实施
 - GitHub 默认分支已切到 `master`；`main` 仍保留为历史分支
 - 宽文档正常 fail 样本已补：`wf-d0-wide-fail`，`generation_status=draft_ready`，`verdict=fail`
 - D0 前置项状态表见 `docs/d0-formal-review-conclusion.md`
-- 阶段 D 实施尚未开始；D1 优先做多 workflow 隔离和幂等键
+- 阶段 D 仅进入 D1：多 workflow 隔离和幂等键；完成标准见 `docs/d1-acceptance.md`
+- D1 正式评审材料见 `docs/d1-review-packet.md`
+- D1 正式结论见 `docs/d1-formal-review-conclusion.md`：限定范围内通过；不自动批准下一项
 
 ## 最近一次 pytest
 
 ```text
-67 passed, 1 skipped, 1 warning
+72 passed, 1 skipped, 1 warning
 ```
 
 跳过项是默认关闭的真实 API 集成测试。
@@ -49,12 +51,17 @@
 | 澄清回答完整性校验 | 已实现 |
 | 澄清后核心路径缺失拒绝 pass | 已实现 |
 | Redis/S3/Web/A2A/MCP | 未实现 |
-| 阶段 D 实施 | 未开始 |
+| D1 多 workflow 隔离 | 已实现（同 Runtime 连续运行隔离） |
+| D1 `workflow_id + message_id` 幂等键 | 已实现 |
+| Web/IM、存储替换、可调度超时 | 未开始 |
 
 ## 已知风险
 
 - `--auto-human` 仍是测试专用
 - 真实 LLM 仍有波动
 - 宽文档编写仍可能因长度标注错误提前升级
-- 阶段 D 的多文档并行、Web 队列、Redis/S3/A2A/MCP 尚未开始
-- D0 已收口；阶段 D 尚未实施，D1 先做隔离和幂等键
+- D1 已在限定范围内通过评审，不自动批准下一项
+- D1 当前是同进程连续运行隔离，不是多进程并行调度
+- 迁移中途失败回滚目前没有独立异常测试名，记为已知限制
+- Web/IM、存储替换、可调度超时尚未开始
+- D1 回滚基线仍是 `mvp-0.3.4-real-hardening` / `a7bd9a8`
