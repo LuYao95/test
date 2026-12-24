@@ -4,12 +4,12 @@
 
 ## 当前阶段
 
-阶段 C+ 有条件通过：真实 pass 路径 `wf-real-pass-path-final-v2` 已达到 `verdict=pass`、`human_decision=approve`、`COMPLETED`，可作为核心路径 PoC。质量门禁尚未收口，下一步是 C++。默认仍走 Mock；配置 `.env` 后可用 `--real-llm`。
+阶段 C++ 质量门禁已落地。核心文档真实 pass 路径 `wf-cpp-pass-v8` 达到 `verdict=pass`、`human_decision=approve`、`COMPLETED`。宽文档负向测试未误 pass。澄清路径已真实跑通 `blocked → 澄清 → 审查可见澄清结论`。默认仍走 Mock；配置 `.env` 后可用 `--real-llm`。
 
 ## 最近一次 pytest
 
 ```text
-33 passed, 1 skipped, 1 warning
+56 passed, 1 skipped, 1 warning
 ```
 
 跳过项是默认关闭的真实 API 集成测试。
@@ -19,10 +19,10 @@
 - `agents/*/prompt.txt`、`schema.json`：三角色契约，字段语义未改
 - `agents/*/client.py`：真实 LLM 调用封装
 - `llm/gateway.py`：统一网关，结构化输出、截断重试、trace、输入内容 hash
-- `orchestrator/`：状态机、路由、Schema 校验、推理层覆盖检查、幂等、审计、超时调度
-- `examples/sample_doc_pass.md`：用于真实 pass 路径验证的核心登录流示例文档
-- `docs/real-mode-review-diagnosis.md`：三轮 fail 诊断
-- `docs/real-pass-path-result.md`、`docs/real-pass-path-result-v2.md`、`docs/real-pass-path-result-v3.md`：真实 pass 路径验证记录
+- `orchestrator/`：状态机、路由、Schema 校验、推理层覆盖/分级/长度一致性检查、幂等、审计、超时调度
+- `examples/sample_doc_pass.md`：核心登录流正向文档
+- `examples/sample_doc_wide.md`：宽范围负向文档
+- `docs/cpp-quality-result.md`：C++ 质量门禁验证记录
 
 ## 契约对照
 
@@ -32,6 +32,12 @@
 
 - `verdict=pass` 时，`coverage_matrix` 必须覆盖 `traceability_matrix` 中全部 `requirement_id`
 - `verdict=fail` 时，每条 `return_items` 必须有非空 `reason` 和 `suggested_fix`
+- `verdict=pass` 时不得包含 `defects`
+- 需求审查计数必须与 issues 严重级别一致；major 不得静默
+- 用例中标注的密码长度必须与实际字符串长度一致
+- 同一步骤与预期中的失败次数、锁定时长不得互相矛盾
+- `verdict=pass` 时，文档已写明的核心路径必须有对应可执行用例
+- 编写首轮用例数量临时限制为 8 到 12 条，用于避免 JSON 截断
 
 ## 已实现 / 未实现
 
@@ -39,15 +45,21 @@
 |---|---|
 | Mock 全链路 | 已实现 |
 | 真实 fail / 升级路径 | 已验证 |
-| 真实 pass 路径 | 已走通 `wf-real-pass-path-final-v2`：pass → approve → COMPLETED |
+| 真实 pass 路径 | 已走通 `wf-cpp-pass-v8`：pass → approve → COMPLETED |
+| 宽文档负向真实测试 | 已验证 `wf-cpp-wide-neg` 未误 pass |
+| 真实澄清可见路径 | 已验证 `wf-cpp-clarify-v3`：blocked → 澄清 → 审查可见 clarification_ref |
 | 审查可见澄清结论 | 已实现 |
 | 答非所问澄清拒绝 | 已实现 |
+| 用例长度一致性检查 | 已实现 |
+| 用例数值/状态一致性检查 | 已实现 |
+| 核心路径缺失拒绝 pass | 已实现 |
+| 逐条 major 不得静默 | 已实现 |
 | 完整 raw_output Schema 回归 | 已实现 |
 | 推理层覆盖与退回有效性检查 | 已实现 |
 | 超时调度与审计 | 已实现，单测覆盖 |
 | Redis/S3/Web/A2A/MCP | 未实现 |
-| git tag `mvp-0.3-conditional` | 本次提交后打上 |
-| git tag `mvp-0.3-real-hardening` | 未打，需完成 C++ 质量门禁后再打 |
+| git tag `mvp-0.3-conditional` | 已打 |
+| git tag `mvp-0.3-real-hardening` | 本次提交后打上 |
 
 ## 验收命令
 
@@ -55,12 +67,12 @@
 pytest tests/ -v
 python -m orchestrator.run --doc examples/sample_doc.md --mock --auto-human
 python -m orchestrator.run --doc examples/sample_doc_pass.md --real-llm --auto-human
+python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-human
 ```
 
 ## 已知风险
 
-- 真实审查 Agent 对需求完整性要求很高，文档一旦重新堆入次要协议细节，仍可能连续 fail
-- 需求审查仍可能给出 `partial` 和 major 细节问题，但不阻塞核心路径编写
-- 真实 pass 仍存在用例事实错误漏检，例如 `TC-004` 密码长度标注与实际不符
-- `--auto-human` 仍是关键词匹配，仅用于测试和演示
+- `--auto-human` 仍是测试专用；已按常见 `issue_id` 映射，未命中时回退关键词
+- 编写首轮限制 8 到 12 条用例，是避免 JSON 截断的临时策略，不是长期质量上限
+- 真实审查对未澄清假设仍然严格，歧义文档在澄清后仍可能连续 fail
 - 当前超时实现针对单进程同步调用

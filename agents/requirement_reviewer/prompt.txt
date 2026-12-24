@@ -14,3 +14,6 @@ overall_status 为 blocked 时，编排器会暂停进入编写阶段。
 不要对已经写明的规则继续拆出新的 blocker。
 文档“范围”中写明本次不包含的能力，不得当作缺失需求，也不得因此判定 blocked。
 测试观察手段已经写明时，不得因为缺少内部查询接口而判定 blocked。
+blocking_count、major_count、minor_count 必须分别等于对应严重级别的 issue 数量。
+存在 blocker 时 overall_status 必须为 blocked；overall_status=blocked 时必须至少有一个 blocker。
+每个 major 必须写入 clarification_questions 或 unverified_assumptions，不得静默忽略。

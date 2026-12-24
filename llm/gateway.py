@@ -209,6 +209,8 @@ class LLMGateway:
                     break
                 messages.append({"role": "assistant", "content": raw_output or last_error})
                 hint = SHORTEN_HINT if _looks_truncated(raw_output, last_error) else CORRECTION_HINT
+                if last_error:
+                    hint = hint + " 校验错误：" + last_error
                 messages.append({"role": "user", "content": hint})
 
         raise AgentOutputInvalid(role, last_error, self.config.max_retries)

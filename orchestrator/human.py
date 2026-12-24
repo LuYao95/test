@@ -81,6 +81,16 @@ TEMPLATE_ANSWERS = {
     "未回答",
 }
 
+ISSUE_ID_ANSWERS = {
+    "iss-001": "同一邮箱连续失败 5 次后锁定 15 分钟，到期自动解锁，失败计数清零。",
+    "ISS-001": "同一邮箱连续失败 5 次后锁定 15 分钟，到期自动解锁，失败计数清零。",
+    "ISSUE-001": "失败计数按规范化邮箱累计；同一邮箱连续失败 5 次后锁定 15 分钟，到期自动解锁，失败计数清零。",
+    "ISS-002": "邮箱格式非法、邮箱未注册、密码为空或账号已锁定时，统一提示“邮箱或密码错误”，不进入首页。",
+    "ISSUE-002": "邮箱格式非法、邮箱未注册、密码为空或账号已锁定时，统一提示“邮箱或密码错误”，不进入首页。",
+    "ISS-003": "失败时统一提示“邮箱或密码错误”，不区分具体原因。",
+    "ISSUE-003": "失败时统一提示“邮箱或密码错误”，不区分具体原因。",
+}
+
 DEFAULT_CLARIFICATION_RULES = [
     (("失败计数", "永久累计", "时间窗口", "连续失败 5 次", "计数序列"), "失败计数按规范化邮箱永久累计，直到登录成功或锁定到期清零；不设时间窗口或衰减。连续失败 5 次指同一规范化邮箱在未成功且未解锁期间累计失败达到 5 次。"),
     (("锁定期间", "到期判定", "首次请求", "格式非法请求"), "锁定期间提交正确或错误密码都先做到期判定；到期后的首次有效登录请求先解锁清零再处理本次登录；格式非法请求不算首次请求，也不改变锁定状态。"),
@@ -106,6 +116,7 @@ DEFAULT_CLARIFICATION_RULES = [
     (("会话标识", "并发会话", "清理"), "会话标识通过 Cookie 传递；同一账号不限制并发会话数量；过期会话在下次校验时判定失效。"),
     (("Unicode", "码点", "字素"), "密码长度按 Unicode 码点计算。"),
     (("密码输入框", "清空", "展示位置"), "登录失败后清空密码输入框；锁定期间提示文案和展示位置与普通失败一致。"),
+    (("邮箱格式非法", "邮箱未注册", "密码为空", "账号已锁定"), "邮箱格式非法、邮箱未注册、密码为空或账号已锁定时，统一提示“邮箱或密码错误”，不进入首页。"),
 ]
 
 
@@ -113,11 +124,40 @@ class ClarificationInvalid(ValueError):
     """澄清回答为空、套话或答非所问。"""
 
 
-def answer_clarification_question(question: str, index: int, provided: list[str] | None) -> str:
+def _best_issue_id(question: str, issues: list[dict[str, Any]], index: int) -> str:
+    best_id = ""
+    best_score = 0
+    for issue in issues:
+        blob = " ".join(
+            [
+                str(issue.get("suggested_clarification") or ""),
+                str(issue.get("description") or ""),
+                str(issue.get("location") or ""),
+            ]
+        )
+        score = sum(1 for token in ("失败", "计数", "锁定", "解锁", "邮箱", "密码", "会话", "提示", "格式", "过期") if token in question and token in blob)
+        if score > best_score:
+            best_score = score
+            best_id = str(issue.get("issue_id") or "")
+    if best_id:
+        return best_id
+    if index < len(issues):
+        return str(issues[index].get("issue_id") or "")
+    return ""
+
+
+def answer_clarification_question(
+    question: str,
+    index: int,
+    provided: list[str] | None,
+    issue_id: str = "",
+) -> str:
     if provided:
         if index < len(provided):
             return provided[index]
         return provided[-1]
+    if issue_id and issue_id in ISSUE_ID_ANSWERS:
+        return ISSUE_ID_ANSWERS[issue_id]
     best_answer = ""
     best_score = 0
     for keywords, answer in DEFAULT_CLARIFICATION_RULES:
@@ -183,7 +223,13 @@ class ScriptedHumanGateway:
         self.calls.append("clarify")
         answers = []
         for index, question in enumerate(questions):
-            answer = answer_clarification_question(question, index, self.clarification_answers)
+            issue_id = _best_issue_id(question, issues, index)
+            answer = answer_clarification_question(
+                question,
+                index,
+                self.clarification_answers,
+                issue_id=issue_id,
+            )
             answers.append(f"{question} => {answer}")
         return {
             "decision": build_decision(

@@ -98,32 +98,11 @@ def test_reviewer_receives_clarification_notes(workspace: dict[str, Path]) -> No
         "clarification_questions": ["连续失败多少次后锁定？锁定多久？"],
         "unverified_assumptions": [],
     }
-    case_set = {
-        "schema_version": "1.0",
-        "agent_role": "test_case_writer",
-        "generation_status": "draft_ready",
-        "doc_ref": "doc",
-        "case_set_ref": "cases",
-        "assumptions_used": [],
-        "cases": [
-            {
-                "case_id": "TC-001",
-                "title": "登录成功",
-                "requirement_refs": ["REQ-001"],
-                "priority": "P0",
-                "coverage_type": "normal",
-                "preconditions": ["账号存在"],
-                "steps": ["输入正确邮箱和密码并提交"],
-                "expected_results": ["进入 /home"],
-                "test_data": ["email=user@example.com"],
-                "assumption_flags": [],
-            }
-        ],
-        "traceability_matrix": [{"requirement_id": "REQ-001", "case_ids": ["TC-001"]}],
-        "coverage_summary": {"normal": 1, "boundary": 0, "negative": 0, "permission": 0, "other": 0},
-    }
+    from tests.test_cpp_quality import _core_path_case_set
+
+    case_set = _core_path_case_set()
     case_review = _valid_case_review("pass")
-    case_review["coverage_matrix"][0]["case_ids"] = ["TC-001"]
+    case_review["coverage_matrix"][0]["case_ids"] = ["TC-001", "TC-002", "TC-003", "TC-004"]
     client = FakeLLMClient([review, case_set, case_review])
     runtime = Runtime(
         mock=False,

@@ -488,7 +488,7 @@ class Orchestrator:
                 ),
             )
             self._validate_agent("test_case_reviewer", output, workflow_id, correlation_id)
-            self.runtime.validator.validate_review_coverage(output, case_set)
+            self.runtime.validator.validate_review_coverage(output, case_set, state.get("doc_text") or "")
         except (AgentOutputInvalid, SchemaValidationError, AgentTimeout) as exc:
             self.runtime.audit.write(
                 "reasoning_rejected",
