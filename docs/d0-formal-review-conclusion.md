@@ -1,12 +1,13 @@
 # D0 阶段正式评审结论
 
-结论：有条件通过，不可实施。
+结论：D0 收口完成，可进入阶段 D 实施。
 
 运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`  
-当前远程 `master`：`8fbdc10`（docs-only 领先运行时基线）  
-阶段 D 实施：继续禁止，直到下列前置条件全部关闭。
+当前远程 `master`：docs-only 领先运行时基线  
+GitHub 默认分支：`master`  
+阶段 D 实施：尚未开始。D1 优先做多 workflow 隔离和幂等键。
 
-本结论依据 DeepSeek 对 D0 评审材料的正式判定落库。实现侧不能直接与 DeepSeek 对话。
+本结论依据 DeepSeek 对 D0 执行证据的判定落库：默认分支关闭后，更新本文件并解除 D0 实施禁令。实现侧不能直接与 DeepSeek 对话。阶段 D 代码尚未改动。
 
 ## 通过依据
 
@@ -14,6 +15,8 @@
 - `0.3.4` 已打 tag 并 push，旧 tag 未移动。
 - D0 设计文档和评审材料已提交。
 - 公开仓库未发现 `.env`、`artifacts/`、`logs/`、`llm_traces/`、完整 `raw_output` 入库。
+- DeepSeek 已接受 D0 三件事执行证据。
+- GitHub 默认分支已由仓库所有者切换到 `master`，未 force push `main`。
 
 ## D 实施前置条件
 
@@ -36,11 +39,11 @@
 
 ## 分阶段范围
 
-- D0：只评审，不实施。
-- D1：若前置条件关闭，优先做多 workflow 隔离和幂等键。
+- D0：只评审，不实施。现已收口。
+- D1：优先做多 workflow 隔离和幂等键。
 - 其后才考虑人类队列 Web/IM、存储替换、可调度超时。
 
-当前不实施：多 workflow 并行、Web/IM、Redis/S3、可调度超时。
+当前尚未实施：多 workflow 并行、Web/IM、Redis/S3、可调度超时。
 
 ## 回滚方案
 
@@ -80,11 +83,13 @@ python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-h
 
 ## 默认分支处理结果
 
-当前环境没有 `gh`，无法调用 GitHub 设置接口。默认分支仍是 `main`，代码在 `master`，两者已分叉。未 force push `main`。
+核对日期：2026-12-24。仓库所有者已将 GitHub 默认分支切换到 `master`。
 
-- 责任人：仓库所有者，需有 GitHub 设置权限
-- 时限：阶段 D 实施前
-- README 已说明：默认分支切换完成前，请显式查看 `master` 或 `mvp-0.3.4-real-hardening`
+- GitHub API：`default_branch` = `master`
+- `git remote show origin`：`HEAD branch: master`
+- `origin/HEAD` 与 `origin/master` 均指向当前 `master`
+- `origin/main` 仍停在 `cb447e9`，与 `master` 已分叉；未 force push `main`，也未删除 `main`
+- README 已改为：默认分支是 `master`
 
 ## 前置项状态表
 
@@ -102,18 +107,19 @@ python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-h
 | 真实集成手动 | 已关闭 | 继续手动，不默认进 CI |
 | `--auto-human` 测试专用 | 已关闭 | README 与 D0 结论均标明测试专用 |
 | trace/`raw_output` 不入库 | 已关闭 | `git ls-files` 仅有 `artifacts/.gitkeep`、`logs/.gitkeep` |
-| 默认分支 | 未关闭 | 默认分支仍是 `main`，代码在 `master`，无 `gh` 权限，未 force push |
+| 默认分支 | 已关闭 | GitHub 默认分支已切到 `master`；未 force push `main` |
 | 宽文档正常 fail 样本 | 已关闭 | `wf-d0-wide-fail`：`generation_status=draft_ready`，`verdict=fail`，无误 pass |
 
-据此，默认分支是当前唯一未关闭的仓库设置项。阶段 D 实施仍禁止。
+据此，D0 前置项全部关闭。阶段 D 可以按分阶段范围开工，但当前尚未实施。
 
 ## 当前未关闭项
 
-- 默认分支仍为 `main`，与 `master` 已分叉。
-- 阶段 D 实施禁止。
+- 无 D0 前置未关闭项。
+- 阶段 D 实施尚未开始。
 
 ## 责任与时限
 
-- 默认分支切换：由有 GitHub 仓库设置权限的人执行，责任人为仓库所有者；时限为阶段 D 实施前。
-- 宽文档正常 fail 样本：由实现侧补跑或书面接受；时限为阶段 D 实施前。
-- 阶段 D 实施：前置条件全部关闭前不得开工。
+- 默认分支切换：已由仓库所有者完成。
+- 宽文档正常 fail 样本：已由实现侧补跑关闭。
+- D1 实施：由实现侧执行；范围先做多 workflow 隔离和 `workflow_id + message_id` 幂等键。
+- 阶段 D 回滚：运行时回退到 `mvp-0.3.4-real-hardening` / `a7bd9a8`。

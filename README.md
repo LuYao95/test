@@ -6,7 +6,7 @@
 
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
-- GitHub 默认分支目前仍是 `main`。在默认分支切换完成前，请显式查看 `master` 或运行时基线 tag，不要只看默认分支。
+- GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
 - 当前运行时基线 tag：`mvp-0.3.4-real-hardening`，指向 `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
 

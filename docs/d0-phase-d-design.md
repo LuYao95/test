@@ -189,5 +189,5 @@ Agent 不得互相调用，不得直接改人类决策。
 - 真实集成测试继续手动门禁，不默认进 CI。
 - `--auto-human` 仍是测试专用，不能当通用澄清。
 - 公开仓库不得入库 `.env`、`artifacts/`、`logs/`、完整 `raw_output`。
-- GitHub 默认分支目前仍是 `main`，代码在 `master`。D0 评审前应切换默认分支或同步 `main`。
+- GitHub 默认分支已切到 `master`。`main` 仍保留为历史分支，未 force push。
 - 当前运行时基线是 `mvp-0.3.4-real-hardening` / `a7bd9a8`。
