@@ -380,6 +380,21 @@ def test_pass_missing_core_lock_path_is_rejected() -> None:
     assert "锁定" in str(exc.value)
 
 
+def test_pass_missing_clarified_session_path_is_rejected() -> None:
+    validator = SchemaValidator()
+    review = _valid_case_review("pass")
+    review["coverage_matrix"][0]["case_ids"] = ["TC-001", "TC-002", "TC-003"]
+    case_set = _core_path_case_set()
+    case_set["cases"] = [case for case in case_set["cases"] if case["case_id"] != "TC-004"]
+    case_set["traceability_matrix"][0]["case_ids"] = ["TC-001", "TC-002", "TC-003"]
+    doc = "用户登录。密码错误提示失败。连续失败后的处理策略尚未写明。"
+    notes = "登录成功后的会话有效期是什么？ => 登录成功后进入首页并建立会话。测试约定会话有效期 2 小时，过期后访问受保护页面重定向到登录页。"
+    with pytest.raises(SchemaValidationError) as exc:
+        validator.validate_review_coverage(review, case_set, doc, clarification_notes=notes)
+    assert "missing clarified path" in str(exc.value)
+    assert "会话过期" in str(exc.value)
+
+
 def test_pass_with_secondary_gap_is_allowed() -> None:
     validator = SchemaValidator()
     review = _valid_case_review("pass")

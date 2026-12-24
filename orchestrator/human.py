@@ -80,6 +80,13 @@ TEMPLATE_ANSWERS = {
     "该问题已由产品确认，可按常规安全默认实现，并在用例中标记假设。",
     "未回答",
 }
+FALLBACK_ANSWER_PREFIX = "按当前需求文档已写明规则执行"
+TOPIC_COVERAGE_RULES = (
+    (("会话", "过期", "登录态", "会话有效期", "登出"), ("2 小时", "2小时", "过期", "重定向")),
+    (("锁定", "连续失败", "锁定多久", "解锁"), ("锁定", "解锁", "5 次", "15")),
+    (("提示文案", "邮箱不存在", "失败提示"), ("邮箱或密码错误", "统一提示")),
+    (("格式", "校验", "空值", "密码为空", "大小写", "首尾空格"), ("格式", "大小写", "空", "不计入", "本地部分")),
+)
 
 ISSUE_ID_ANSWERS = {
     "iss-001": "同一邮箱连续失败 5 次后锁定 15 分钟，到期自动解锁，失败计数清零。",
@@ -216,6 +223,18 @@ def answer_addresses_question(question: str, answer: str) -> bool:
     return any(token in answer for token in question_tokens)
 
 
+def answer_covers_question_topics(question: str, answer: str) -> bool:
+    for question_markers, answer_markers in TOPIC_COVERAGE_RULES:
+        if any(marker in question for marker in question_markers) and not any(marker in answer for marker in answer_markers):
+            return False
+    return True
+
+
+def is_incomplete_clarification_answer(answer: str) -> bool:
+    text = (answer or "").strip()
+    return (not text) or text in TEMPLATE_ANSWERS or text.startswith(FALLBACK_ANSWER_PREFIX)
+
+
 def validate_clarification_answers(
     questions: list[str],
     answers: list[str],
@@ -231,10 +250,12 @@ def validate_clarification_answers(
         raise ClarificationInvalid("多个不同问题使用了同一条套话回答")
     for index, question in enumerate(questions):
         answer = extracted[index] if index < len(extracted) else ""
-        if not answer or answer in TEMPLATE_ANSWERS:
+        if is_incomplete_clarification_answer(answer):
             raise ClarificationInvalid(f"问题缺少有效回答: {question}")
         if not answer_addresses_question(question, answer):
             raise ClarificationInvalid(f"回答未回应问题: {question}")
+        if not answer_covers_question_topics(question, answer):
+            raise ClarificationInvalid(f"回答未覆盖问题主题: {question}")
 
 
 class ScriptedHumanGateway:

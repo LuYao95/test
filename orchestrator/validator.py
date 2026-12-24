@@ -145,6 +145,7 @@ class SchemaValidator:
         review: dict[str, Any],
         case_set: dict[str, Any],
         doc_text: str = "",
+        clarification_notes: str = "",
     ) -> None:
         if review.get("verdict") != "pass":
             return
@@ -168,6 +169,7 @@ class SchemaValidator:
             errors.append("verdict=pass coverage_matrix missing requirement_id: " + ", ".join(missing))
         errors.extend(find_case_consistency_errors(case_set))
         errors.extend(find_missing_core_paths(case_set, doc_text))
+        errors.extend(find_missing_clarified_paths(case_set, clarification_notes))
         if errors:
             raise SchemaValidationError("test_case_reviewer", errors)
 
@@ -205,6 +207,29 @@ def find_missing_core_paths(case_set: dict[str, Any], doc_text: str) -> list[str
             missing.append(name)
     if missing:
         return ["verdict=pass missing core path: " + ", ".join(missing)]
+    return []
+
+
+CLARIFIED_PATH_RULES = (
+    ("会话过期", ("会话", "过期", "2 小时", "2小时", "登录态"), ("过期", "重定向")),
+    ("锁定", ("锁定", "连续失败 5 次", "失败 5 次"), ("锁定",)),
+    ("解锁", ("解锁", "15 分钟"), ("解锁", "到期")),
+)
+
+
+def find_missing_clarified_paths(case_set: dict[str, Any], clarification_notes: str) -> list[str]:
+    notes = clarification_notes or ""
+    if not notes.strip():
+        return []
+    if "按当前需求文档已写明规则执行" in notes:
+        return ["verdict=pass clarification answer is incomplete"]
+    blob = _case_set_text(case_set)
+    missing = []
+    for name, note_markers, case_markers in CLARIFIED_PATH_RULES:
+        if any(marker in notes for marker in note_markers) and not any(marker in blob for marker in case_markers):
+            missing.append(name)
+    if missing:
+        return ["verdict=pass missing clarified path: " + ", ".join(missing)]
     return []
 
 

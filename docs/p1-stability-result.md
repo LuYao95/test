@@ -67,3 +67,30 @@ pytest tests/test_llm_gateway_contract.py::test_real_llm_integration_skipped_wit
 - 宽文档：`wf-p1-wide-1` 保持 fail，没有误 pass。
 - 真实 LLM 仍有波动。`wf-p1-clarify-4` 说明自动澄清不完整时，审查仍可能 pass，这是剩余风险。
 - 阶段 D 实施仍未开始。D0 只做设计，见 `docs/d0-phase-d-design.md`。
+
+## clarify-4 漏检修复后回归
+
+修复内容：
+
+- 澄清回答若为套话、空回答、答非所问或未覆盖问题主题，进入编写前拒绝
+- `verdict=pass` 时，已被澄清的锁定/解锁/会话过期路径必须有对应可执行用例
+- 审查 prompt 明确：澄清问题已提出的主题，不得因原文未写而 pass
+
+新增测试：
+
+- `test_fallback_clarification_answer_is_rejected`
+- `test_compound_clarification_missing_session_is_rejected`
+- `test_complete_session_clarification_is_accepted`
+- `test_pass_missing_clarified_session_path_is_rejected`
+
+修复后 pytest：
+
+```text
+67 passed, 1 skipped, 1 warning
+```
+
+| workflow | 文档 | 最终结果 | revision_attempt | 说明 |
+|---|---|---|---|---|
+| `wf-034-clarify` | 歧义 | pass / approve / COMPLETED | 0 | 澄清回答完整，含会话 2 小时；用例覆盖锁定、解锁、会话过期；无套话 pass |
+| `wf-034-pass` | 核心 | pass / approve / COMPLETED | 1 | 最终通过 |
+| `wf-034-wide` | 宽文档 | 升级 resolve | 0 | 编写两次把 `Passw0rd` 标成 9 位，长度检查拒绝；没有误 pass |

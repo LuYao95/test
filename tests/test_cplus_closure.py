@@ -42,6 +42,32 @@ def test_auto_human_answers_count_question_specifically() -> None:
     assert "/home" not in answer
 
 
+def test_fallback_clarification_answer_is_rejected() -> None:
+    questions = ["登录成功后的会话有效期、登出与登录态失效规则是什么？"]
+    answers = [
+        "登录成功后的会话有效期、登出与登录态失效规则是什么？ => 按当前需求文档已写明规则执行：会话、登录相关行为以文档验收标准为准。"
+    ]
+    with pytest.raises(ClarificationInvalid):
+        validate_clarification_answers(questions, answers, [{"issue_id": "ISS-004", "severity": "minor"}])
+
+
+def test_compound_clarification_missing_session_is_rejected() -> None:
+    questions = ["邮箱格式校验规则是什么？登录成功后的会话保持要求是什么？"]
+    answers = [
+        "邮箱格式校验规则是什么？登录成功后的会话保持要求是什么？ => 邮箱必须符合本地部分@域名；匹配前去除首尾空格且不区分大小写。"
+    ]
+    with pytest.raises(ClarificationInvalid):
+        validate_clarification_answers(questions, answers, [{"issue_id": "ISS-003", "severity": "major"}])
+
+
+def test_complete_session_clarification_is_accepted() -> None:
+    questions = ["登录成功后的会话有效期、登出与登录态失效规则是什么？"]
+    answers = [
+        "登录成功后的会话有效期、登出与登录态失效规则是什么？ => 登录成功后进入首页并建立会话。测试约定会话有效期 2 小时，过期后访问受保护页面重定向到登录页。"
+    ]
+    validate_clarification_answers(questions, answers, [{"issue_id": "ISS-004", "severity": "minor"}])
+
+
 def test_mismatched_clarification_is_rejected() -> None:
     questions = [
         "失败计数是否跨会话共享？",
