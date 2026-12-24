@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-阶段 C++ 为**有条件收口 / 工程收口**，不是稳定质量封版。P1 有条件通过。`wf-p1-clarify-4` 漏检已补运行时校验，并完成真实回归。D0 已收口。当前只做 D1：多 workflow 隔离和幂等键。
+阶段 C++ 为**有条件收口 / 工程收口**，不是稳定质量封版。P1 有条件通过。`wf-p1-clarify-4` 漏检已补运行时校验，并完成真实回归。D0 已收口。D1 已限定通过。当前实施多进程并行调度，完成标准见 `docs/parallel-runner-acceptance.md`。
 
 - 真实路径验收证据绑定 `mvp-0.3.1-real-hardening` / `b9da4ef`
 - `mvp-0.3.2-real-hardening` / `49f9d7e` 为补测与文档基线
@@ -18,11 +18,13 @@
 - 阶段 D 仅进入 D1：多 workflow 隔离和幂等键；完成标准见 `docs/d1-acceptance.md`
 - D1 正式评审材料见 `docs/d1-review-packet.md`
 - D1 正式结论见 `docs/d1-formal-review-conclusion.md`：限定范围内通过；不自动批准下一项
+- D1 运行时基线 tag：`mvp-0.3.5-d1-runtime` / `1bcbf26`
+- 并行调度验收见 `docs/parallel-runner-acceptance.md`
 
 ## 最近一次 pytest
 
 ```text
-72 passed, 1 skipped, 1 warning
+76 passed, 1 skipped, 1 warning
 ```
 
 跳过项是默认关闭的真实 API 集成测试。
@@ -53,6 +55,7 @@
 | Redis/S3/Web/A2A/MCP | 未实现 |
 | D1 多 workflow 隔离 | 已实现（同 Runtime 连续运行隔离） |
 | D1 `workflow_id + message_id` 幂等键 | 已实现 |
+| 多进程并行 runner | 已实现，待评审 |
 | Web/IM、存储替换、可调度超时 | 未开始 |
 
 ## 已知风险

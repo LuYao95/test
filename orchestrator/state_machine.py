@@ -11,7 +11,7 @@ from orchestrator.router import (
     route_after_req_review,
 )
 from llm.errors import AgentOutputInvalid
-from orchestrator.errors import AgentTimeout, WorkflowExistsError
+from orchestrator.errors import AgentTimeout
 from orchestrator.human import ClarificationInvalid, validate_clarification_answers
 from orchestrator.runtime import Runtime
 from orchestrator.validator import SchemaValidationError
@@ -43,8 +43,7 @@ class Orchestrator:
 
     def run(self, doc_path: str, workflow_id: str | None = None) -> WorkflowState:
         workflow_id = workflow_id or self.runtime.new_workflow_id()
-        if self.runtime.artifacts.workflow_exists(workflow_id):
-            raise WorkflowExistsError(workflow_id)
+        self.runtime.artifacts.claim_workflow(workflow_id)
         correlation_id = f"corr-{workflow_id}"
         doc_text = self._read_doc(doc_path)
         doc_ref_obj = self.runtime.artifacts.write_text(

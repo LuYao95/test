@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from orchestrator.locks import exclusive_file_lock
 from orchestrator.paths import LOGS_DIR
 
 
@@ -25,8 +26,9 @@ class AuditLog:
             "timestamp": utc_now(),
             **fields,
         }
-        with self.path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with exclusive_file_lock(self.path):
+            with self.path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
         return record
 
     def message(self, envelope: dict[str, Any]) -> dict[str, Any]:
@@ -61,7 +63,9 @@ class AuditLog:
         if not self.path.exists():
             return []
         events = []
-        for line in self.path.read_text(encoding="utf-8").splitlines():
+        with exclusive_file_lock(self.path):
+            lines = self.path.read_text(encoding="utf-8").splitlines()
+        for line in lines:
             if not line.strip():
                 continue
             record = json.loads(line)

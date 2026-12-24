@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from orchestrator.errors import WorkflowExistsError
 from orchestrator.paths import ARTIFACTS_DIR
 
 
@@ -19,7 +20,15 @@ class ArtifactStore:
 
     def workflow_exists(self, workflow_id: str) -> bool:
         path = self.root / workflow_id
-        return path.exists() and any(path.iterdir())
+        return path.exists()
+
+    def claim_workflow(self, workflow_id: str) -> Path:
+        path = self.root / workflow_id
+        try:
+            path.mkdir(parents=False, exist_ok=False)
+        except FileExistsError as exc:
+            raise WorkflowExistsError(workflow_id) from exc
+        return path
 
     def write_text(self, workflow_id: str, relative: str, content: str, version: str = "1") -> dict[str, str]:
         path = self.workflow_dir(workflow_id) / relative

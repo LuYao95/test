@@ -6,6 +6,7 @@ from pathlib import Path
 from orchestrator.paths import LOGS_DIR
 
 LEGACY_WORKFLOW_ID = "legacy"
+SQLITE_TIMEOUT_SECONDS = 30
 
 
 class IdempotencyStore:
@@ -16,7 +17,10 @@ class IdempotencyStore:
             self._ensure_schema(conn)
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self.path)
+        conn = sqlite3.connect(self.path, timeout=SQLITE_TIMEOUT_SECONDS)
+        conn.execute("PRAGMA busy_timeout = 30000")
+        conn.execute("PRAGMA journal_mode = WAL")
+        return conn
 
     def _ensure_schema(self, conn: sqlite3.Connection) -> None:
         row = conn.execute(
@@ -31,16 +35,46 @@ class IdempotencyStore:
         }
         if "workflow_id" in columns:
             return
-        conn.execute("ALTER TABLE seen_messages RENAME TO seen_messages_legacy")
-        self._create_table(conn)
-        conn.execute(
-            """
-            INSERT OR IGNORE INTO seen_messages(workflow_id, message_id, seen_at)
-            SELECT ?, message_id, seen_at FROM seen_messages_legacy
-            """,
-            (LEGACY_WORKFLOW_ID,),
-        )
-        conn.execute("DROP TABLE seen_messages_legacy")
+        self._migrate_legacy_schema(conn)
+
+    def _migrate_legacy_schema(self, conn: sqlite3.Connection) -> None:
+        try:
+            conn.execute(
+                """
+                CREATE TABLE seen_messages_migrating (
+                  workflow_id TEXT NOT NULL,
+                  message_id TEXT NOT NULL,
+                  seen_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                  PRIMARY KEY (workflow_id, message_id)
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO seen_messages_migrating(workflow_id, message_id, seen_at)
+                SELECT ?, message_id, seen_at FROM seen_messages
+                """,
+                (LEGACY_WORKFLOW_ID,),
+            )
+            self._after_legacy_copy(conn)
+            conn.execute("DROP TABLE seen_messages")
+            conn.execute("ALTER TABLE seen_messages_migrating RENAME TO seen_messages")
+        except Exception:
+            tables = {
+                item[0]
+                for item in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                ).fetchall()
+            }
+            if "seen_messages" in tables and "seen_messages_migrating" in tables:
+                conn.execute("DROP TABLE seen_messages_migrating")
+            elif "seen_messages" not in tables and "seen_messages_migrating" in tables:
+                conn.execute("ALTER TABLE seen_messages_migrating RENAME TO seen_messages")
+            conn.commit()
+            raise
+
+    def _after_legacy_copy(self, conn: sqlite3.Connection) -> None:
+        return None
 
     def _create_table(self, conn: sqlite3.Connection) -> None:
         conn.execute(

@@ -44,3 +44,42 @@ def test_legacy_message_id_schema_migrates_without_blocking_new_workflow(tmp_pat
     assert reopened.seen("wf-new", "msg-legacy-1") is False
     reopened.mark("wf-new", "msg-legacy-1")
     assert reopened.seen("wf-new", "msg-legacy-1") is True
+
+
+def test_legacy_migration_rolls_back_when_copy_fails(tmp_path: Path, monkeypatch) -> None:
+    path = tmp_path / "idempotency.sqlite"
+    with sqlite3.connect(path) as conn:
+        conn.execute(
+            "CREATE TABLE seen_messages (message_id TEXT PRIMARY KEY, seen_at TEXT DEFAULT CURRENT_TIMESTAMP)"
+        )
+        conn.execute("INSERT INTO seen_messages(message_id) VALUES (?)", ("msg-legacy-fail",))
+
+    def boom(self, conn) -> None:
+        raise RuntimeError("forced migration failure")
+
+    monkeypatch.setattr(IdempotencyStore, "_after_legacy_copy", boom)
+    try:
+        IdempotencyStore(path)
+        raise AssertionError("expected migration failure")
+    except RuntimeError as exc:
+        assert "forced migration failure" in str(exc)
+
+    with sqlite3.connect(path) as conn:
+        tables = {
+            row[0]
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+        }
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(seen_messages)").fetchall()}
+        row = conn.execute(
+            "SELECT message_id FROM seen_messages WHERE message_id = ?",
+            ("msg-legacy-fail",),
+        ).fetchone()
+    assert "seen_messages" in tables
+    assert "seen_messages_migrating" not in tables
+    assert "workflow_id" not in columns
+    assert row is not None
+
+    monkeypatch.undo()
+    recovered = IdempotencyStore(path)
+    assert recovered.seen(LEGACY_WORKFLOW_ID, "msg-legacy-fail") is True
+    assert recovered.seen("wf-new", "msg-legacy-fail") is False
