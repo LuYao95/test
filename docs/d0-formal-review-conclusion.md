@@ -3,7 +3,7 @@
 结论：有条件通过，不可实施。
 
 运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`  
-当前远程 `master`：`dd27501`（docs-only 领先运行时基线）  
+当前远程 `master`：docs-only 领先运行时基线  
 阶段 D 实施：继续禁止，直到下列前置条件全部关闭。
 
 本结论依据 DeepSeek 对 D0 评审材料的正式判定落库。实现侧不能直接与 DeepSeek 对话。
@@ -85,6 +85,27 @@ python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-h
 - 责任人：仓库所有者，需有 GitHub 设置权限
 - 时限：阶段 D 实施前
 - README 已说明：默认分支切换完成前，请显式查看 `master` 或 `mvp-0.3.4-real-hardening`
+
+## 前置项状态表
+
+核对日期：2026-12-24。设计项的“已关闭”只表示 D0 设计已覆盖并评审确认，不表示阶段 D 已实施。
+
+| 前置项 | 状态 | 说明 |
+|---|---|---|
+| 多 workflow 隔离 | 已关闭 | `docs/d0-phase-d-design.md` 第 2 节已覆盖；D0 只评审不实施 |
+| 幂等键 | 已关闭 | 设计已确认 `workflow_id + message_id`；当前实现仍是单进程 `message_id` |
+| Web/IM | 已关闭 | 设计已确认人类队列接口与 CLI 兼容；当前仍是 CLI |
+| 存储替换 | 已关闭 | 设计已确认本地文件到对象存储/消息总线的替换点；当前仍是本地文件 |
+| 可调度超时 | 已关闭 | 设计已确认从单进程同步改为可调度；当前仍是单进程超时 |
+| 回滚权限 | 已关闭 | 设计已确认回滚粒度和权限矩阵；当前仍是本地单用户 |
+| 迁移 | 已关闭 | 设计已确认旧工件、审计日志、trace 处理；当前尚未迁移 |
+| 真实集成手动 | 已关闭 | 继续手动，不默认进 CI |
+| `--auto-human` 测试专用 | 已关闭 | README 与 D0 结论均标明测试专用 |
+| trace/`raw_output` 不入库 | 已关闭 | `git ls-files` 仅有 `artifacts/.gitkeep`、`logs/.gitkeep` |
+| 默认分支 | 未关闭 | 默认分支仍是 `main`，代码在 `master`，无 `gh` 权限，未 force push |
+| 宽文档正常 fail 样本 | 已关闭 | `wf-d0-wide-fail`：`generation_status=draft_ready`，`verdict=fail`，无误 pass |
+
+据此，默认分支是当前唯一未关闭的仓库设置项。阶段 D 实施仍禁止。
 
 ## 当前未关闭项
 

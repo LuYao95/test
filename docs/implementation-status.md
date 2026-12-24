@@ -12,8 +12,9 @@
 - clarify-4 修复后的运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`
 - 默认仍走 Mock；配置 `.env` 后可用 `--real-llm`
 - 阶段 D 实施仍禁止；D0 正式结论见 `docs/d0-formal-review-conclusion.md`：有条件通过，不可实施
-- GitHub 默认分支目前仍是 `main`，代码在 `master`
+- GitHub 默认分支目前仍是 `main`，代码在 `master`；这是当前唯一未关闭的仓库设置项
 - 宽文档正常 fail 样本已补：`wf-d0-wide-fail`，`generation_status=draft_ready`，`verdict=fail`
+- D0 前置项状态表见 `docs/d0-formal-review-conclusion.md`
 
 ## 最近一次 pytest
 
