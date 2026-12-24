@@ -54,6 +54,9 @@ class RealAgents:
         case_set: Dict[str, Any],
         revision_attempt: int,
         workflow_id: str = "",
+        clarification_notes: str = "",
+        clarification_ref: str = "",
+        assumptions_ref: str = "",
     ) -> Dict[str, Any]:
         output = test_case_reviewer_client.run(
             self.gateway,
@@ -62,6 +65,9 @@ class RealAgents:
             self.doc_text,
             case_set_ref,
             case_set,
+            clarification_notes=clarification_notes,
+            clarification_ref=clarification_ref,
+            assumptions_ref=assumptions_ref,
         )
         output["doc_ref"] = doc_ref
         output["reviewed_case_set_ref"] = case_set_ref

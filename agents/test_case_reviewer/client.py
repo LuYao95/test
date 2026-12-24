@@ -14,6 +14,9 @@ def run(
     doc_text: str,
     case_set_ref: str,
     case_set: Dict[str, Any],
+    clarification_notes: str = "",
+    clarification_ref: str = "",
+    assumptions_ref: str = "",
 ) -> Dict[str, Any]:
     role_dir = AGENTS_DIR / "test_case_reviewer"
     prompt = (role_dir / "prompt.txt").read_text(encoding="utf-8")
@@ -26,6 +29,9 @@ def run(
             "document": doc_text,
             "case_set_ref": case_set_ref,
             "case_set": case_set,
+            "clarification_notes": clarification_notes,
+            "clarification_ref": clarification_ref,
+            "assumptions_ref": assumptions_ref,
         },
         output_schema=schema,
         workflow_id=workflow_id,

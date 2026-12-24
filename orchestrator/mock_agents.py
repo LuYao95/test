@@ -124,6 +124,9 @@ class MockAgents:
         case_set: dict[str, Any],
         revision_attempt: int,
         workflow_id: str = "",
+        clarification_notes: str = "",
+        clarification_ref: str = "",
+        assumptions_ref: str = "",
     ) -> dict[str, Any]:
         self.review_calls += 1
         coverage_matrix = [

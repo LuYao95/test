@@ -12,6 +12,7 @@ from orchestrator.router import (
 )
 from llm.errors import AgentOutputInvalid
 from orchestrator.errors import AgentTimeout
+from orchestrator.human import ClarificationInvalid, validate_clarification_answers
 from orchestrator.runtime import Runtime
 from orchestrator.validator import SchemaValidationError
 
@@ -136,7 +137,11 @@ class Orchestrator:
                 "escalate": "run_escalate",
             },
         )
-        graph.add_edge("run_human_clarify", "run_case_gen")
+        graph.add_conditional_edges(
+            "run_human_clarify",
+            self._after_human_clarify,
+            {"case_gen": "run_case_gen", "escalate": "run_escalate"},
+        )
         graph.add_conditional_edges(
             "run_case_gen",
             self._after_case_gen,
@@ -183,6 +188,11 @@ class Orchestrator:
         if state.get("agent_failed"):
             return "escalate"
         return route_after_req_review(state["req_review"] or {})
+
+    def _after_human_clarify(self, state: WorkflowState) -> str:
+        if state.get("agent_failed"):
+            return "escalate"
+        return "case_gen"
 
     def _after_case_gen(self, state: WorkflowState) -> str:
         if state.get("agent_failed"):
@@ -293,13 +303,25 @@ class Orchestrator:
         )
         if self.runtime.human is None:
             raise RuntimeError("human gateway is required for clarification")
-        result = self.runtime.human.clarify(
-            workflow_id,
-            req_review.get("clarification_questions", []),
-            req_review.get("issues", []),
-        )
+        questions = req_review.get("clarification_questions", [])
+        issues = req_review.get("issues", [])
+        result = self.runtime.human.clarify(workflow_id, questions, issues)
         decision = result["decision"]
         self.runtime.validator.validate("human_decision", decision)
+        try:
+            validate_clarification_answers(questions, result.get("answers", []), issues)
+        except ClarificationInvalid as exc:
+            self.runtime.audit.write(
+                "clarification_rejected",
+                workflow_id=workflow_id,
+                correlation_id=correlation_id,
+                reason=str(exc),
+            )
+            return {
+                "agent_failed": True,
+                "escalation_reason": f"clarification invalid: {exc}",
+                "state": "WAITING_CLARIFICATION",
+            }
         artifact = self.runtime.artifacts.write_json(
             workflow_id,
             "clarification/cr-001.json",
@@ -434,6 +456,8 @@ class Orchestrator:
                 "review_id": f"crv-{attempt + 1:03d}",
                 "doc_ref": state["doc_ref"],
                 "case_set_ref": case_set.get("case_set_ref", ""),
+                "clarification_ref": ((state.get("clarification") or {}).get("ref") or {}).get("ref", ""),
+                "assumptions_ref": f"artifacts/{workflow_id}/req_review/rr-001.json",
             },
             attempt=attempt,
         )
@@ -458,10 +482,22 @@ class Orchestrator:
                     case_set,
                     attempt,
                     workflow_id=workflow_id,
+                    clarification_notes="\n".join((state.get("clarification") or {}).get("answers") or []),
+                    clarification_ref=((state.get("clarification") or {}).get("ref") or {}).get("ref", ""),
+                    assumptions_ref=f"artifacts/{workflow_id}/req_review/rr-001.json",
                 ),
             )
             self._validate_agent("test_case_reviewer", output, workflow_id, correlation_id)
+            self.runtime.validator.validate_review_coverage(output, case_set)
         except (AgentOutputInvalid, SchemaValidationError, AgentTimeout) as exc:
+            self.runtime.audit.write(
+                "reasoning_rejected",
+                workflow_id=workflow_id,
+                correlation_id=correlation_id,
+                agent_role="test_case_reviewer",
+                validation_result="rejected",
+                rejection_reason=str(exc),
+            )
             return self._agent_failed(workflow_id, correlation_id, "test_case_reviewer", exc, "CASE_REVIEW_RUNNING")
         artifact = self.runtime.artifacts.write_json(
             workflow_id, f"case_review/{output['review_id']}.json", output, version=str(attempt + 1)
@@ -664,7 +700,9 @@ class Orchestrator:
                 workflow_id=workflow_id,
                 correlation_id=correlation_id,
                 agent_role=role,
+                state=state_name,
                 timeout_seconds=exc.timeout_seconds,
+                retry_count=max(exc.attempts - 1, 0),
                 attempts=exc.attempts,
             )
             raise

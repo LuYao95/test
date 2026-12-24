@@ -14,6 +14,9 @@ from orchestrator.audit import AuditLog
 from orchestrator.bus import InMemoryBus
 from orchestrator.human import HumanGateway
 from orchestrator.idempotency import IdempotencyStore
+import os
+import time
+
 from orchestrator.mock_agents import MockAgents
 from orchestrator.paths import CONFIG_DIR
 from orchestrator.real_agents import RealAgents
@@ -53,7 +56,17 @@ class Runtime:
         self.idempotency = IdempotencyStore(self.idempotency_path)
         self.timeout = TimeoutScheduler(float(self.config.get("state_timeout_seconds", 600)))
         if self.mock:
-            self.agents = MockAgents(reviewer_always_fail=self.reviewer_always_fail)
+            agents = MockAgents(reviewer_always_fail=self.reviewer_always_fail)
+            slow_seconds = float(os.environ.get("MAS_SLOW_AGENT_SECONDS") or 0)
+            if slow_seconds > 0:
+                original = agents.requirement_reviewer
+
+                def _slow_review(doc_ref: str, doc_text: str, workflow_id: str = "") -> dict[str, Any]:
+                    time.sleep(slow_seconds)
+                    return original(doc_ref, doc_text, workflow_id=workflow_id)
+
+                agents.requirement_reviewer = _slow_review  # type: ignore[method-assign]
+            self.agents = agents
             self.gateway = None
             return
 

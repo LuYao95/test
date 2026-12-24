@@ -76,13 +76,41 @@ class CliHumanGateway:
         return {"decision": build_decision(workflow_id, raw, notes)}
 
 
+TEMPLATE_ANSWERS = {
+    "该问题已由产品确认，可按常规安全默认实现，并在用例中标记假设。",
+    "未回答",
+}
+
 DEFAULT_CLARIFICATION_RULES = [
-    (("连续失败", "锁定", "失败次数", "解锁"), "连续失败 5 次后锁定账户 15 分钟，到期自动解锁。"),
-    (("提示", "密码错误", "邮箱不存在", "文案"), "失败时统一提示“邮箱或密码错误”，不区分具体原因。"),
-    (("校验", "格式", "空格", "大小写", "密码长度"), "邮箱需符合常规格式且不区分大小写，首尾空格去除；密码长度 8-32，不能为空。"),
-    (("首页", "会话", "凭证", "成功"), "登录成功后进入 /home，并建立有效期 2 小时的会话。"),
-    (("不存在", "禁用", "未激活"), "账号不存在、禁用或未激活时统一提示“邮箱或密码错误”，不建立会话。"),
+    (("失败计数", "永久累计", "时间窗口", "连续失败 5 次", "计数序列"), "失败计数按规范化邮箱永久累计，直到登录成功或锁定到期清零；不设时间窗口或衰减。连续失败 5 次指同一规范化邮箱在未成功且未解锁期间累计失败达到 5 次。"),
+    (("锁定期间", "到期判定", "首次请求", "格式非法请求"), "锁定期间提交正确或错误密码都先做到期判定；到期后的首次有效登录请求先解锁清零再处理本次登录；格式非法请求不算首次请求，也不改变锁定状态。"),
+    (("受保护页面", "相对路径", "非法示例"), "受保护页面为除 /login 外的需登录站内页面。站内相对路径必须以单个 / 开头，且不包含协议、主机名或 // 前缀；非法示例包括 https://evil.example 和 //evil.example。"),
+    (("访问 `/login`", "会话有效性", "过期会话", "已登录访问"), "访问 /login 时先校验会话有效性；过期会话视为未登录并展示登录页；已登录访问 /login 直接进入 /home，不刷新会话过期时间。"),
+    (("本地部分", "域名为空", "非 ASCII", "点号规则"), "邮箱本地部分和域名都不能为空；域名只允许 ASCII 标签，标签不能以连字符开头或结尾；点号规则为不能连续点、首尾点。"),
+    (("组合字符", "代理对", "零宽", "密码长度计算"), "密码长度按 Unicode 码点计算；组合字符按码点计数；零宽字符计入长度；空格计入长度。"),
+    (("禁用/未激活", "账号状态变更", "解锁后的登录"), "禁用或未激活账号在锁定期间仍提示“邮箱或密码错误”；解锁后若仍禁用或未激活，继续失败并重新计数；账号恢复正常后失败计数清零。"),
+    (("时间基准", "立即失效", "多端会话独立性"), "会话从认证成功响应生成时开始计算 2 小时绝对过期；过期会话标识在下次校验时立即失效；多端会话相互独立，一端过期不影响另一端。"),
+    (("原始值", "规范化值", "密码框清空"), "失败提示时邮箱输入框保留用户原始输入值，密码输入框清空。"),
+    (("重复登录", "旧会话", "多标签页", "作用范围"), "重复登录只使同一浏览器或同一端的旧会话失效，不影响该账号其他端的独立会话；多标签页共享同一会话。"),
+    (("恢复正常", "判定时点", "解除锁定"), "账号恢复正常由启用或激活立即生效，同时清零失败计数并解除锁定；恢复后首次失败从 1 开始。"),
+    (("锁定期间提交正确密码", "不计数", "到期时间"), "锁定期间提交正确密码或错误密码都不增加失败计数，也不延长锁定到期时间。"),
+    (("域名标签", "国际化域名", "非 ASCII"), "域名标签最长 63；长度统计不含点号；非 ASCII 或国际化域名一律视为格式非法。"),
+    (("纯空格密码", "空密码", "长度不符"), "空密码和纯空格密码都按长度或不满足非空要求处理，提示“邮箱或密码错误”，不计入失败次数。"),
+    (("查询串", "片段", "编码斜杠", "反斜杠", "路径穿越"), "回跳目标不允许查询串、片段、编码斜杠、反斜杠和路径穿越；非法目标在登录成功后回跳时判定，并改为回跳 /home。"),
+    (("HttpOnly", "Secure", "SameSite", "Cookie"), "会话 Cookie 必须设置 HttpOnly、Secure、SameSite=Lax、Path=/，Max-Age=7200；过期后清除 Cookie；2 小时绝对过期由服务端判定。"),
+    (("不存在路径", "静态资源", "API 路径"), "受保护页面为除 /login、静态资源和公开 API 外的需登录页面；访问不存在路径返回未找到；/login 发现会话失效时清除会话标识并展示登录页。"),
+    (("失败计数", "跨会话", "规范化"), "失败计数按去除首尾空格且不区分大小写后的邮箱全局累计，跨会话、IP、设备共享，不设时间窗口。"),
+    (("锁定期间", "延长锁定", "解锁后"), "锁定期间再次失败不延长锁定、不增加计数；解锁后失败计数从 0 开始。"),
+    (("连续失败", "锁定多久", "锁定账户"), "同一邮箱连续失败 5 次后锁定 15 分钟，到期自动解锁，失败计数清零。"),
+    (("提示文案", "密码错误", "邮箱不存在"), "失败时统一提示“邮箱或密码错误”，不区分具体原因。"),
+    (("会话标识", "并发会话", "清理"), "会话标识通过 Cookie 传递；同一账号不限制并发会话数量；过期会话在下次校验时判定失效。"),
+    (("Unicode", "码点", "字素"), "密码长度按 Unicode 码点计算。"),
+    (("密码输入框", "清空", "展示位置"), "登录失败后清空密码输入框；锁定期间提示文案和展示位置与普通失败一致。"),
 ]
+
+
+class ClarificationInvalid(ValueError):
+    """澄清回答为空、套话或答非所问。"""
 
 
 def answer_clarification_question(question: str, index: int, provided: list[str] | None) -> str:
@@ -90,10 +118,53 @@ def answer_clarification_question(question: str, index: int, provided: list[str]
         if index < len(provided):
             return provided[index]
         return provided[-1]
+    best_answer = ""
+    best_score = 0
     for keywords, answer in DEFAULT_CLARIFICATION_RULES:
-        if any(keyword in question for keyword in keywords):
-            return answer
-    return "该问题已由产品确认，可按常规安全默认实现，并在用例中标记假设。"
+        score = sum(1 for keyword in keywords if keyword in question)
+        if score > best_score:
+            best_score = score
+            best_answer = answer
+    if best_answer:
+        return best_answer
+    tokens = [token for token in ("失败", "计数", "锁定", "解锁", "邮箱", "密码", "会话", "提示", "登录", "过期", "禁用", "格式", "回跳", "Cookie") if token in question]
+    if tokens:
+        return "按当前需求文档已写明规则执行：" + "、".join(tokens) + "相关行为以文档验收标准为准。"
+    return ""
+
+
+def extract_answer_text(answer_line: str) -> str:
+    if "=>" in answer_line:
+        return answer_line.split("=>", 1)[1].strip()
+    return answer_line.strip()
+
+
+def answer_addresses_question(question: str, answer: str) -> bool:
+    question_tokens = [token for token in ("失败", "计数", "锁定", "解锁", "邮箱", "密码", "会话", "提示", "登录", "过期", "禁用", "格式", "回跳", "Cookie") if token in question]
+    if not question_tokens:
+        return True
+    return any(token in answer for token in question_tokens)
+
+
+def validate_clarification_answers(
+    questions: list[str],
+    answers: list[str],
+    issues: list[dict[str, Any]],
+) -> None:
+    if questions and len(answers) != len(questions):
+        raise ClarificationInvalid("澄清回答数量与问题数量不一致")
+    blocking = [issue for issue in issues if issue.get("severity") == "blocker"]
+    if blocking and not answers:
+        raise ClarificationInvalid("阻塞问题缺少澄清回答")
+    extracted = [extract_answer_text(item) for item in answers]
+    if len(set(extracted)) == 1 and len(extracted) > 1:
+        raise ClarificationInvalid("多个不同问题使用了同一条套话回答")
+    for index, question in enumerate(questions):
+        answer = extracted[index] if index < len(extracted) else ""
+        if not answer or answer in TEMPLATE_ANSWERS:
+            raise ClarificationInvalid(f"问题缺少有效回答: {question}")
+        if not answer_addresses_question(question, answer):
+            raise ClarificationInvalid(f"回答未回应问题: {question}")
 
 
 class ScriptedHumanGateway:

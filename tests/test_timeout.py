@@ -49,3 +49,6 @@ def test_agent_timeout_retries_then_escalates(workspace: dict[str, Path]) -> Non
         line for line in workspace["audit"].read_text(encoding="utf-8").splitlines() if "agent_timeout" in line
     ]
     assert events
+    assert "timeout_seconds" in events[0]
+    assert "retry_count" in events[0]
+    assert "REQ_REVIEW_RUNNING" in events[0]

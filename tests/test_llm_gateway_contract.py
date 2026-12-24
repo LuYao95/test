@@ -74,6 +74,7 @@ def test_valid_json_passes_schema(tmp_path: Path) -> None:
     assert trace["prompt_hash"]
     assert trace["retry_count"] == 0
     assert trace["validation_result"] == "passed"
+    assert trace["input_content_hashes"]
 
 
 def test_invalid_json_retries_then_succeeds(tmp_path: Path) -> None:
@@ -89,6 +90,20 @@ def test_invalid_json_retries_then_succeeds(tmp_path: Path) -> None:
     assert output["agent_role"] == "requirement_reviewer"
     assert len(client.calls) == 2
     assert "上次输出未通过 Schema 校验" in client.calls[1]["messages"][-1]["content"]
+
+
+def test_truncated_json_retry_asks_to_shorten_output(tmp_path: Path) -> None:
+    client = FakeLLMClient(['{"schema_version":"1.0"', _valid_review()])
+    gateway = _gateway(tmp_path, client)
+    output = gateway.invoke(
+        "requirement_reviewer",
+        "prompt",
+        {"doc_ref": "doc", "document": "doc"},
+        _schema("requirement_reviewer"),
+        "wf-llm-truncate",
+    )
+    assert output["agent_role"] == "requirement_reviewer"
+    assert "缩短输出" in client.calls[1]["messages"][-1]["content"]
 
 
 def test_two_invalid_outputs_raise_agent_output_invalid(tmp_path: Path) -> None:

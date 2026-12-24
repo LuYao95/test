@@ -35,6 +35,9 @@ def test_scripted_answers_are_question_specific() -> None:
     assert "锁定" in first
     assert "提示" in second
     assert first != second
+    count_answer = answer_clarification_question("失败计数是否跨会话共享？", 2, None)
+    assert "失败计数" in count_answer
+    assert "/home" not in count_answer
 
 
 def test_blocked_writer_escalates_after_clarification_limit(workspace: dict[str, Path]) -> None:

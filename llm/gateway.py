@@ -15,6 +15,7 @@ from orchestrator.audit import AuditLog
 from orchestrator.validator import SchemaValidationError, SchemaValidator
 
 CORRECTION_HINT = "上次输出未通过 Schema 校验，请严格按 Schema 输出合法 JSON，不要输出 Markdown 或解释。"
+SHORTEN_HINT = "上次输出的 JSON 不完整或被截断。请缩短输出：只保留核心验收路径用例，确保返回完整可解析的 JSON，不要输出 Markdown 或解释。"
 
 
 class ChatClient(Protocol):
@@ -85,6 +86,7 @@ class OpenAICompatibleClient:
             "model": model,
             "messages": messages,
             "temperature": temperature,
+            "max_tokens": 8192,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
@@ -206,7 +208,8 @@ class LLMGateway:
                 if attempt + 1 >= max_attempts:
                     break
                 messages.append({"role": "assistant", "content": raw_output or last_error})
-                messages.append({"role": "user", "content": CORRECTION_HINT})
+                hint = SHORTEN_HINT if _looks_truncated(raw_output, last_error) else CORRECTION_HINT
+                messages.append({"role": "user", "content": hint})
 
         raise AgentOutputInvalid(role, last_error, self.config.max_retries)
 
@@ -231,6 +234,7 @@ class LLMGateway:
             "model": model,
             "prompt_hash": prompt_hash,
             "input_artifact_refs": _artifact_refs(input_artifacts),
+            "input_content_hashes": _content_hashes(input_artifacts),
             "validation_result": validation_result,
             "retry_count": retry_count,
             "latency_ms": latency_ms,
@@ -254,6 +258,7 @@ class LLMGateway:
             model=model,
             prompt_hash=prompt_hash,
             validation_result=validation_result,
+            rejection_reason=error,
             retry_count=retry_count,
             latency_ms=latency_ms,
         )
@@ -263,6 +268,18 @@ def _schema_for_provider(schema: Dict[str, Any]) -> Dict[str, Any]:
     cleaned = dict(schema)
     cleaned.pop("$schema", None)
     return cleaned
+
+
+def _looks_truncated(raw_output: str, error: str) -> bool:
+    text = (raw_output or "").strip()
+    lowered = (error or "").lower()
+    if "unterminated" in lowered:
+        return True
+    if not text.startswith("{"):
+        return False
+    if not text.endswith("}"):
+        return True
+    return "expecting value" in lowered or "expecting property" in lowered
 
 
 def _parse_json_content(raw_output: str) -> Dict[str, Any]:
@@ -278,6 +295,14 @@ def _parse_json_content(raw_output: str) -> Dict[str, Any]:
     if not isinstance(parsed, dict):
         raise ValueError("LLM output is not a JSON object")
     return parsed
+
+
+def _content_hashes(input_artifacts: Dict[str, Any]) -> Dict[str, str]:
+    hashes = {}
+    for key, value in input_artifacts.items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+        hashes[key] = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    return hashes
 
 
 def _artifact_refs(input_artifacts: Dict[str, Any]) -> List[str]:

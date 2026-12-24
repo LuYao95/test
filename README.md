@@ -43,6 +43,7 @@ python -m orchestrator.run --doc examples/sample_doc.md --real-llm
 ```
 
 `--real-llm` 缺少必要环境变量时会直接报错，不会静默回退到 Mock。模型输出必须通过现有 Schema；失败会重试一次，再失败进入人工升级。
+`--auto-human` 仅用于测试和演示。真实使用时应人工回答澄清问题；答非所问的澄清会被拒绝，不会进入用例编写。
 
 ## 测试
 

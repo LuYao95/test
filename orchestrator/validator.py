@@ -81,3 +81,30 @@ class SchemaValidator:
                 "test_case_reviewer",
                 ["verdict=fail requires a non-empty return_items"],
             )
+        if verdict == "fail":
+            for index, item in enumerate(payload.get("return_items") or []):
+                if not str(item.get("reason") or "").strip() or not str(item.get("suggested_fix") or "").strip():
+                    raise SchemaValidationError(
+                        "test_case_reviewer",
+                        [f"return_items[{index}] requires non-empty reason and suggested_fix"],
+                    )
+
+    def validate_review_coverage(self, review: dict[str, Any], case_set: dict[str, Any]) -> None:
+        if review.get("verdict") != "pass":
+            return
+        required_ids = {
+            str(item.get("requirement_id"))
+            for item in (case_set.get("traceability_matrix") or [])
+            if item.get("requirement_id")
+        }
+        covered_ids = {
+            str(item.get("requirement_ref"))
+            for item in (review.get("coverage_matrix") or [])
+            if item.get("requirement_ref")
+        }
+        missing = sorted(required_ids - covered_ids)
+        if missing:
+            raise SchemaValidationError(
+                "test_case_reviewer",
+                ["verdict=pass coverage_matrix missing requirement_id: " + ", ".join(missing)],
+            )
