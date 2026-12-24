@@ -357,6 +357,15 @@ def test_auto_human_prefers_issue_id_mapping() -> None:
     assert "15 分钟" in answer
     format_answer = answer_clarification_question("请补充该规则。", 0, None, issue_id="ISSUE-002")
     assert "邮箱格式非法" in format_answer
+    email_rule = answer_clarification_question(
+        "邮箱格式校验规则是什么？是否忽略大小写和首尾空格？邮箱不存在时的提示是否与密码错误一致？",
+        0,
+        None,
+        issue_id="ISSUE-002",
+    )
+    assert "首尾空格" in email_rule
+    assert "大小写" in email_rule
+    assert "不计入失败次数" in email_rule
 
 
 def test_clarification_ref_is_visible_to_reviewer(workspace: dict[str, Path]) -> None:

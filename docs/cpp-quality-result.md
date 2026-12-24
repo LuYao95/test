@@ -98,8 +98,21 @@ python -m orchestrator.run --doc examples/sample_doc.md --real-llm --auto-human 
 
 审查输入包含 `artifacts/wf-cpp-clarify-v3/clarification/cr-001.json`。审查已使用澄清结论，例如“失败计数按规范化邮箱累计”，没有再把锁定策略未定义本身当作 fail 主因。fail 主要来自澄清仍未覆盖的邮箱规范化、非法格式是否计数，以及用例预期超出澄清范围。
 
+## 后续澄清路径重跑
+
+自动澄清补全邮箱格式、锁定时长、空密码和会话过期回答后，又重跑了：
+
+- `wf-cpp-clarify-v4`
+- `wf-cpp-clarify-v5`
+- `wf-cpp-clarify-v6`
+
+三次都仍是 `blocked → 澄清 → 审查 fail → 修订 3 轮 → 升级`。澄清回答已经能回应邮箱格式和锁定策略，审查也不再把“锁定策略未定义”当作主因。最终 fail 主要来自用例步骤不可执行、解锁后计数清零覆盖不足，以及会话过期时长仍不够具体。
+
 ## 仍需注意
 
-- `--auto-human` 仍可能把邮箱格式问题答成失败提示文案，澄清质量不如人工回答
+- `--auto-human` 仍是测试专用，不能替代人工澄清
 - 宽文档负向测试证明审查仍会 fail，但修订轮也可能因编写长度校验失败而提前升级
-- 本次提交后打 tag `mvp-0.3-real-hardening`
+- 歧义文档在澄清后仍可能连续 fail，这是审查保持严格，不是门禁回退
+- tag `mvp-0.3-real-hardening` 已打，指向 `7b735d8`
+- 本次提交后打 tag `mvp-0.3.1-real-hardening`，不移动旧 tag
+- 阶段 D 尚未开始

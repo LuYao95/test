@@ -59,7 +59,8 @@
 | 超时调度与审计 | 已实现，单测覆盖 |
 | Redis/S3/Web/A2A/MCP | 未实现 |
 | git tag `mvp-0.3-conditional` | 已打 |
-| git tag `mvp-0.3-real-hardening` | 本次提交后打上 |
+| git tag `mvp-0.3-real-hardening` | 已打，指向 `7b735d8` |
+| git tag `mvp-0.3.1-real-hardening` | 本次提交后打上，包含 tag 后的自动澄清与编写 prompt 收口 |
 
 ## 验收命令
 
@@ -72,7 +73,8 @@ python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-h
 
 ## 已知风险
 
-- `--auto-human` 仍是测试专用；已按常见 `issue_id` 映射，未命中时回退关键词
+- `--auto-human` 仍是测试专用；已补邮箱格式、锁定时长、空密码和会话过期的测试回答，未命中时回退关键词
 - 编写首轮限制 8 到 12 条用例，是避免 JSON 截断的临时策略，不是长期质量上限
-- 真实审查对未澄清假设仍然严格，歧义文档在澄清后仍可能连续 fail
+- 歧义文档 `examples/sample_doc.md` 在自动澄清后仍可能连续 fail，因为审查会继续追问会话时长、计数重置等细节
 - 当前超时实现针对单进程同步调用
+- 阶段 D 的多文档并行、Web 队列、Redis/S3/A2A/MCP 尚未开始
