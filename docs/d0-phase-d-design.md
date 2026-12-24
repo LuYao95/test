@@ -185,7 +185,7 @@ Agent 不得互相调用，不得直接改人类决策。
 
 ## 11. 评审必须记录的覆盖缺口与约束
 
-- 宽文档负向 `wf-034-wide` 是编写长度校验失败后提前升级，`generation_status=null`、`verdict=null`。它证明没有误 pass，但没有覆盖“正常宽文档审查 fail”路径。D0 评审需决定是否补一条正常负向样本。
+- 宽文档负向 `wf-034-wide` 是编写长度校验失败后提前升级。后续已补 `wf-d0-wide-fail`：`generation_status=draft_ready`，`verdict=fail`，没有误 pass。
 - 真实集成测试继续手动门禁，不默认进 CI。
 - `--auto-human` 仍是测试专用，不能当通用澄清。
 - 公开仓库不得入库 `.env`、`artifacts/`、`logs/`、完整 `raw_output`。
