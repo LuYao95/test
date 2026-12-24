@@ -232,8 +232,13 @@ def _length_mismatches_in_text(case_id: str, text: str) -> list[str]:
     return errors
 
 
+CLOCK_TOKEN_RE = re.compile(r"^T\d+(?:\+\d+(?:min|h|s|d)?)?$", re.IGNORECASE)
+
+
 def _is_password_token(token: str) -> bool:
     if "@" in token or "." in token or token.lower() in {"home", "login", "http", "https"}:
+        return False
+    if CLOCK_TOKEN_RE.fullmatch(token) or token.upper().startswith("T0+"):
         return False
     has_letter = any(char.isalpha() for char in token)
     has_digit_or_symbol = any(char.isdigit() or char in "!@#$%^&*._+\\-?=" for char in token)
@@ -248,16 +253,25 @@ def _first_password_token(text: str) -> str:
 
 
 def _nearest_password_token(text: str, start: int, end: int) -> str:
-    after = _first_password_token(text[end:])
-    if after:
-        return after
-    prefix = text[:start]
-    before = []
-    for match in PASSWORD_TOKEN_RE.finditer(prefix):
+    before_token = ""
+    before_distance = 10**9
+    for match in PASSWORD_TOKEN_RE.finditer(text[:start]):
         token = match.group(0)
-        if _is_password_token(token) and start - match.end() <= 24:
-            before.append(token)
-    return before[-1] if before else ""
+        distance = start - match.end()
+        if _is_password_token(token) and distance <= 24 and distance <= before_distance:
+            before_token = token
+            before_distance = distance
+    after_token = ""
+    after_distance = 10**9
+    for match in PASSWORD_TOKEN_RE.finditer(text[end:]):
+        token = match.group(0)
+        if _is_password_token(token):
+            after_token = token
+            after_distance = match.start()
+            break
+    if before_token and (not after_token or before_distance <= after_distance):
+        return before_token
+    return after_token
 
 
 CORE_PATH_RULES = [
@@ -273,6 +287,16 @@ TOKEN_RE = re.compile(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9_-]{3,}")
 STOP_TOKENS = {"请明确", "什么", "是否", "如何", "以及", "或者", "一个", "没有"}
 
 
+def _chinese_ngrams(text: str, size: int = 4) -> list[str]:
+    grams: list[str] = []
+    for chunk in re.findall(r"[\u4e00-\u9fff]+", text):
+        if len(chunk) >= size:
+            grams.extend(chunk[index : index + size] for index in range(len(chunk) - size + 1))
+        elif len(chunk) >= 2 and chunk not in STOP_TOKENS:
+            grams.append(chunk)
+    return grams
+
+
 def _major_is_recorded(issue: dict[str, Any], questions: list[str], assumptions: list[str]) -> bool:
     blob = " ".join(questions + assumptions)
     for text in (
@@ -284,6 +308,8 @@ def _major_is_recorded(issue: dict[str, Any], questions: list[str], assumptions:
             return True
         tokens = [token for token in TOKEN_RE.findall(text) if token not in STOP_TOKENS]
         if any(token in blob for token in tokens):
+            return True
+        if any(gram in blob for gram in _chinese_ngrams(text)):
             return True
     return False
 

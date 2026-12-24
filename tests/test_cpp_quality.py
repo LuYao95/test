@@ -193,6 +193,44 @@ def test_silent_major_is_rejected() -> None:
     assert "major issue" in str(exc.value)
 
 
+def test_paraphrased_major_question_is_accepted() -> None:
+    validator = SchemaValidator()
+    review = {
+        "schema_version": "1.0",
+        "agent_role": "requirement_reviewer",
+        "review_id": "rr-paraphrase",
+        "doc_ref": "doc",
+        "overall_status": "blocked",
+        "issues": [
+            {
+                "issue_id": "ISS-001",
+                "severity": "blocker",
+                "location": "锁定",
+                "description": "连续失败后的处理策略尚未写明",
+                "impact": "无法编写锁定用例",
+                "suggested_clarification": "请明确锁定策略",
+            },
+            {
+                "issue_id": "ISS-003",
+                "severity": "major",
+                "location": "账号密码登录",
+                "description": "未说明邮箱与密码的输入校验规则（如邮箱格式、大小写敏感性、首尾空格处理、密码长度/字符集）及空值提交行为。",
+                "impact": "边界覆盖不完整",
+                "suggested_clarification": "请明确邮箱格式校验、大小写与空格处理规则、密码输入约束，以及空值或格式非法时的提示与是否计入失败次数。",
+            },
+        ],
+        "blocking_count": 1,
+        "major_count": 1,
+        "minor_count": 0,
+        "clarification_questions": [
+            "连续失败多少次后锁定？",
+            "邮箱与密码的输入校验规则是什么（格式、大小写、空格、长度）？空值或格式非法时如何提示，是否计入失败次数？",
+        ],
+        "unverified_assumptions": ["假设邮箱匹配不区分大小写且忽略首尾空格。"],
+    }
+    validator.validate_agent_output("requirement_reviewer", review)
+
+
 def test_unmapped_second_major_is_rejected() -> None:
     validator = SchemaValidator()
     review = _major_review()
@@ -274,6 +312,13 @@ def test_unrelated_prior_password_is_not_bound_to_later_length_claim() -> None:
     case_set["cases"][0]["steps"] = [
         "先用正确密码 Passw0rd 登录成功。随后提交错误密码 WrongPass1，长度为 10 个字符。"
     ]
+    validator.validate_agent_output("test_case_writer", case_set)
+
+
+def test_clock_token_is_not_treated_as_password_length() -> None:
+    validator = SchemaValidator()
+    case_set = _writer_case_set("错误密码：WrongPass1（10 位）")
+    case_set["cases"][0]["steps"] = ["密码输入 WrongPass1（10 位），锁定起点 T0+24h"]
     validator.validate_agent_output("test_case_writer", case_set)
 
 
@@ -366,6 +411,35 @@ def test_auto_human_prefers_issue_id_mapping() -> None:
     assert "首尾空格" in email_rule
     assert "大小写" in email_rule
     assert "不计入失败次数" in email_rule
+
+
+def test_auto_human_answers_compound_format_and_session_question() -> None:
+    answer = answer_clarification_question(
+        "邮箱格式校验规则、密码为空或格式非法时的处理方式是什么？登录成功后跳转目标是否固定为首页，会话保持要求是什么？",
+        0,
+        None,
+    )
+    assert "不计入失败次数" in answer
+    assert "2 小时" in answer
+
+
+def test_auto_human_prefers_validation_answer_over_generic_prompt() -> None:
+    answer = answer_clarification_question(
+        "邮箱不存在、邮箱格式非法、密码为空等异常输入应如何处理，提示文案是否区分具体原因？",
+        0,
+        None,
+    )
+    assert "不计入失败次数" in answer
+    session = answer_clarification_question("登录成功后的会话有效期、登出与登录态失效规则是什么？", 0, None)
+    assert "2 小时" in session
+
+
+def test_auto_human_answers_validation_question_even_if_issue_id_is_swapped() -> None:
+    question = "邮箱和密码的输入校验规则是什么（邮箱格式、密码长度、空值处理），校验失败时如何提示？"
+    answer = answer_clarification_question(question, 2, None, issue_id="ISS-003")
+    assert "本地部分@域名" in answer
+    assert "不计入失败次数" in answer
+    assert answer != "失败时统一提示“邮箱或密码错误”，不区分具体原因。"
 
 
 def test_auto_human_mapping_covers_common_issue_ids() -> None:

@@ -112,14 +112,15 @@ DEFAULT_CLARIFICATION_RULES = [
     (("失败计数", "跨会话", "规范化"), "失败计数按去除首尾空格且不区分大小写后的邮箱全局累计，跨会话、IP、设备共享，不设时间窗口。"),
     (("锁定期间", "延长锁定", "解锁后"), "锁定期间再次失败不延长锁定、不增加计数；解锁后失败计数从 0 开始。"),
     (("连续失败", "锁定多久", "锁定账户"), "同一邮箱连续失败 5 次后锁定 15 分钟，到期自动解锁，失败计数清零。"),
+    (("邮箱格式非法", "邮箱未注册", "密码为空", "账号已锁定"), "邮箱格式非法、邮箱未注册、密码为空或账号已锁定时，统一提示“邮箱或密码错误”，不进入首页，也不计入失败次数。"),
+    (("输入校验", "邮箱格式", "密码长度", "空值处理"), "邮箱必须符合本地部分@域名；匹配前去除首尾空格且不区分大小写。密码长度按已注册密码原样比对。邮箱格式非法、密码为空或空值提交时统一提示“邮箱或密码错误”，不进入首页，也不计入失败次数。"),
     (("提示文案", "密码错误", "邮箱不存在"), "失败时统一提示“邮箱或密码错误”，不区分具体原因。"),
     (("会话标识", "并发会话", "清理"), "会话标识通过 Cookie 传递；同一账号不限制并发会话数量；过期会话在下次校验时判定失效。"),
     (("Unicode", "码点", "字素"), "密码长度按 Unicode 码点计算。"),
     (("密码输入框", "清空", "展示位置"), "登录失败后清空密码输入框；锁定期间提示文案和展示位置与普通失败一致。"),
-    (("邮箱格式非法", "邮箱未注册", "密码为空", "账号已锁定"), "邮箱格式非法、邮箱未注册、密码为空或账号已锁定时，统一提示“邮箱或密码错误”，不进入首页，也不计入失败次数。"),
     (("邮箱格式校验", "大小写", "首尾空格", "规范化"), "邮箱必须符合本地部分@域名；匹配前去除首尾空格且不区分大小写。非法格式提示“邮箱或密码错误”，不计入失败次数。"),
     (("锁定期间", "正确密码", "提示文案"), "锁定期间即使密码正确，也提示“邮箱或密码错误”，不进入首页。"),
-    (("会话保持", "跳转行为", "会话过期", "重新登录"), "登录成功后进入首页并建立会话。测试约定会话有效期 2 小时，过期后访问受保护页面重定向到登录页。"),
+    (("会话保持", "跳转行为", "会话过期", "重新登录", "会话有效期", "登录态", "登出"), "登录成功后进入首页并建立会话。测试约定会话有效期 2 小时，过期后访问受保护页面重定向到登录页。"),
 ]
 
 
@@ -159,18 +160,22 @@ def answer_clarification_question(
         if index < len(provided):
             return provided[index]
         return provided[-1]
-    best_answer = ""
-    best_score = 0
+    matched: list[tuple[int, str]] = []
     for keywords, answer in DEFAULT_CLARIFICATION_RULES:
         score = sum(1 for keyword in keywords if keyword in question)
-        if score > best_score:
-            best_score = score
-            best_answer = answer
-    if best_answer:
-        return best_answer
+        if score:
+            matched.append((score, answer))
+    if matched:
+        best_score = max(score for score, _ in matched)
+        answers: list[str] = []
+        for score, answer in matched:
+            if score == best_score or score >= 1 and _is_compound_clarification(question):
+                if answer not in answers:
+                    answers.append(answer)
+        return " ".join(answers)
     if issue_id and issue_id in ISSUE_ID_ANSWERS:
         mapped = ISSUE_ID_ANSWERS[issue_id]
-        if answer_addresses_question(question, mapped):
+        if answer_addresses_question(question, mapped) and _answer_matches_question_topic(question, mapped):
             return mapped
     tokens = [token for token in ("失败", "计数", "锁定", "解锁", "邮箱", "密码", "会话", "提示", "登录", "过期", "禁用", "格式", "回跳", "Cookie") if token in question]
     if tokens:
@@ -182,6 +187,26 @@ def extract_answer_text(answer_line: str) -> str:
     if "=>" in answer_line:
         return answer_line.split("=>", 1)[1].strip()
     return answer_line.strip()
+
+
+def _is_compound_clarification(question: str) -> bool:
+    topics = (
+        any(marker in question for marker in ("锁定", "连续失败", "计数")),
+        any(marker in question for marker in ("提示", "文案")),
+        any(marker in question for marker in ("格式", "校验", "空值", "密码为空")),
+        any(marker in question for marker in ("会话", "过期", "登录态", "首页")),
+    )
+    return sum(1 for item in topics if item) >= 2
+
+
+def _answer_matches_question_topic(question: str, answer: str) -> bool:
+    validation_markers = ("输入校验", "邮箱格式", "密码长度", "空值", "格式非法", "大小写", "首尾空格")
+    if any(marker in question for marker in validation_markers):
+        return any(marker in answer for marker in ("本地部分", "大小写", "首尾空格", "格式非法", "不计入失败"))
+    prompt_markers = ("提示文案", "邮箱不存在", "密码错误")
+    if any(marker in question for marker in prompt_markers) and not any(marker in question for marker in validation_markers):
+        return "邮箱或密码错误" in answer
+    return True
 
 
 def answer_addresses_question(question: str, answer: str) -> bool:
