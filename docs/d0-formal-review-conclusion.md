@@ -3,7 +3,7 @@
 结论：有条件通过，不可实施。
 
 运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`  
-当前远程 `master`：`f7a92d7`（docs-only 领先运行时基线）  
+当前远程 `master`：`9e2e403`（docs-only 领先运行时基线）  
 阶段 D 实施：继续禁止，直到下列前置条件全部关闭。
 
 本结论依据 DeepSeek 对 D0 评审材料的正式判定落库。实现侧不能直接与 DeepSeek 对话。

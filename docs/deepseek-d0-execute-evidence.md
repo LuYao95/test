@@ -5,9 +5,10 @@
 
 ## 1. docs-only 提交与 push
 
-- 提交：`f7a92d7` `docs: record D0 precondition status table`
-- 已 push：`a71fab5..f7a92d7  master -> master`
-- 本地 `HEAD` 与 `origin/master` 均为 `f7a92d7f2c80c1924a2d8ad1c7917beb869395c8`
+- 状态表提交：`f7a92d7` `docs: record D0 precondition status table`
+- 证据提交：`9e2e403` `docs: record D0 execution evidence`
+- 已 push：`a71fab5..9e2e403  master -> master`
+- 本地 `HEAD` 与 `origin/master` 均为 `9e2e403ac3e532f082cd1816b245fc1d030bf661`
 - 未打新的 `real-hardening` tag
 - 运行时基线仍为 `a7bd9a8` / `mvp-0.3.4-real-hardening`
 - `a7bd9a8..HEAD` 仅含文档与 README，无运行时代码
@@ -35,7 +36,7 @@
 
 - GitHub API：`default_branch` 仍为 `main`
 - `origin/main` = `cb447e9`
-- `origin/master` = `f7a92d7`
+- `origin/master` = `9e2e403`
 - 当前环境无 `gh`，`GITHUB_TOKEN` / `GH_TOKEN` 未设置，无法切换默认分支
 - 未 force push `main`
 - 责任人：仓库所有者（需 GitHub 仓库设置权限）
