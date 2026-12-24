@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -18,12 +19,27 @@ def run_workflow_job(job: dict[str, Any]) -> dict[str, Any]:
         audit_path=Path(job["audit_path"]),
         idempotency_path=Path(job["idempotency_path"]),
     )
-    result = Orchestrator(runtime).run(job["doc_path"], workflow_id=job["workflow_id"])
-    return {
-        "workflow_id": result["workflow_id"],
-        "state": result["state"],
-        "correlation_id": result.get("correlation_id"),
-    }
+    try:
+        result = Orchestrator(runtime).run(job["doc_path"], workflow_id=job["workflow_id"])
+        bus_history = list(runtime.bus.history)
+        runtime.artifacts.write_json(job["workflow_id"], "bus_history.json", bus_history, version="1")
+        return {
+            "workflow_id": result["workflow_id"],
+            "state": result["state"],
+            "correlation_id": result.get("correlation_id"),
+            "pid": os.getpid(),
+            "bus_workflow_ids": [item.get("workflow_id") for item in bus_history],
+            "error": "",
+        }
+    except Exception as exc:
+        return {
+            "workflow_id": job["workflow_id"],
+            "state": "FAILED",
+            "correlation_id": f"corr-{job['workflow_id']}",
+            "pid": os.getpid(),
+            "bus_workflow_ids": [item.get("workflow_id") for item in runtime.bus.history],
+            "error": f"{type(exc).__name__}: {exc}",
+        }
 
 
 def run_parallel(
@@ -37,3 +53,42 @@ def run_parallel(
     workers = max_workers or min(len(jobs), 4) or 1
     with ProcessPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(run_workflow_job, jobs))
+
+
+def mark_idempotency_job(payload: dict[str, Any]) -> dict[str, Any]:
+    from orchestrator.idempotency import IdempotencyStore
+
+    store = IdempotencyStore(Path(payload["path"]))
+    store.mark(payload["workflow_id"], payload["message_id"])
+    return {
+        "workflow_id": payload["workflow_id"],
+        "message_id": payload["message_id"],
+        "seen": store.seen(payload["workflow_id"], payload["message_id"]),
+        "pid": os.getpid(),
+    }
+
+
+def write_audit_job(payload: dict[str, Any]) -> dict[str, Any]:
+    from orchestrator.audit import AuditLog
+
+    audit = AuditLog(Path(payload["path"]))
+    for index in range(int(payload["count"])):
+        audit.write("parallel_probe", workflow_id=payload["workflow_id"], index=index)
+    return {"workflow_id": payload["workflow_id"], "pid": os.getpid()}
+
+
+def claim_workflow_job(payload: dict[str, Any]) -> dict[str, Any]:
+    from orchestrator.artifacts import ArtifactStore
+    from orchestrator.errors import WorkflowExistsError
+
+    store = ArtifactStore(Path(payload["root"]))
+    try:
+        store.claim_workflow(payload["workflow_id"])
+        return {"workflow_id": payload["workflow_id"], "claimed": True, "pid": os.getpid(), "error": ""}
+    except WorkflowExistsError as exc:
+        return {
+            "workflow_id": payload["workflow_id"],
+            "claimed": False,
+            "pid": os.getpid(),
+            "error": str(exc),
+        }

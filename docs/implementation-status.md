@@ -20,11 +20,12 @@
 - D1 正式结论见 `docs/d1-formal-review-conclusion.md`：限定范围内通过；不自动批准下一项
 - D1 运行时基线 tag：`mvp-0.3.5-d1-runtime` / `1bcbf26`
 - 并行调度验收见 `docs/parallel-runner-acceptance.md`
+- 并行调度正式评审材料见 `docs/deepseek-parallel-runner-review.md`
 
 ## 最近一次 pytest
 
 ```text
-76 passed, 1 skipped, 1 warning
+81 passed, 1 skipped, 1 warning
 ```
 
 跳过项是默认关闭的真实 API 集成测试。
