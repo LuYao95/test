@@ -2,6 +2,14 @@
 
 当前已完成阶段 B 真实 LLM PoC，并补上阶段 C 的超时、幂等持久化和审计回溯。默认仍走 Mock；配置 `.env` 后可用 `--real-llm`。
 
+## 仓库与基线
+
+- 公开仓库：`https://github.com/LuYao95/test`
+- 当前开发分支：`master`
+- GitHub 默认分支目前仍是 `main`。在默认分支切换完成前，请显式查看 `master` 或运行时基线 tag，不要只看默认分支。
+- 当前运行时基线 tag：`mvp-0.3.4-real-hardening`，指向 `a7bd9a8`
+- 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
+
 ## 角色
 
 - `requirement_reviewer`：审查产品文档，输出 `overall_status`

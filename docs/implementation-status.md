@@ -9,8 +9,10 @@
 - 真实路径验收证据绑定 `mvp-0.3.1-real-hardening` / `b9da4ef`
 - `mvp-0.3.2-real-hardening` / `49f9d7e` 为补测与文档基线
 - P1 运行时基线：`bd950cd` / `mvp-0.3.3-real-hardening`
-- clarify-4 修复后的运行时基线将标记为 `mvp-0.3.4-real-hardening`
+- clarify-4 修复后的运行时基线：`a7bd9a8` / `mvp-0.3.4-real-hardening`
 - 默认仍走 Mock；配置 `.env` 后可用 `--real-llm`
+- 阶段 D 实施仍禁止；D0 评审材料见 `docs/d0-review-packet.md`
+- GitHub 默认分支目前仍是 `main`，代码在 `master`
 
 ## 最近一次 pytest
 
