@@ -51,7 +51,12 @@ python -m orchestrator.run --doc examples/sample_doc.md --real-llm
 pytest tests/ -v
 ```
 
-默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。
+默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。需要真实凭据时：
+
+```bash
+set MAS_RUN_INTEGRATION=1
+pytest tests/test_llm_gateway_contract.py::test_real_llm_integration_skipped_without_key -v
+```
 
 Agent 在 `REQ_REVIEW_RUNNING` / `CASE_GEN_RUNNING` / `CASE_REVIEW_RUNNING` 超时后会重试一次，再失败升级人工。
 

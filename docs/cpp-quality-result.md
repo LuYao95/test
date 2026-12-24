@@ -21,67 +21,79 @@
 
 ## pytest
 
+tag `mvp-0.3.1-real-hardening`（`b9da4ef`）重跑：
+
 ```text
 56 passed, 1 skipped, 1 warning
 ```
 
-## 真实运行
+补测试后：
+
+```text
+58 passed, 1 skipped, 1 warning
+```
+
+默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。
+
+## tag 代码重跑
+
+以下三条真实运行都在 `b9da4ef` / `mvp-0.3.1-real-hardening` 上执行，工作区干净。
 
 ### 核心文档 pass
 
 ```bash
-python -m orchestrator.run --doc examples/sample_doc_pass.md --real-llm --auto-human --workflow-id wf-cpp-pass-v8
+python -m orchestrator.run --doc examples/sample_doc_pass.md --real-llm --auto-human --workflow-id wf-tag-pass
 ```
 
 ```json
 {
-  "workflow_id": "wf-cpp-pass-v8",
+  "workflow_id": "wf-tag-pass",
   "state": "COMPLETED",
   "req_review_status": "partial",
   "generation_status": "draft_ready",
   "verdict": "pass",
   "human_decision": "approve",
-  "revision_attempt": 0
+  "revision_attempt": 2
 }
 ```
 
-编写 12 条用例，长度标注与实际字符串一致，审查 `gaps=[]`、`defects=[]`。
+首轮审查因锁定期间正确密码、解锁后计数从 1 重计等范围内缺口 fail。修订 2 轮后 `cs-001-v3` 共 12 条用例，长度标注与实际字符串一致，审查 `gaps=[]`、`defects=[]`。
 
 ### 宽文档负向
 
 ```bash
-python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-human --workflow-id wf-cpp-wide-neg
+python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-human --workflow-id wf-tag-wide
 ```
 
 ```json
 {
-  "workflow_id": "wf-cpp-wide-neg",
+  "workflow_id": "wf-tag-wide",
   "state": "COMPLETED",
   "req_review_status": "partial",
-  "generation_status": "partial",
-  "verdict": "fail",
-  "human_decision": "resolve",
-  "revision_attempt": 1
-}
-```
-
-首轮审查因多端会话、禁用账号、回跳参数、Cookie 清除等范围内规则缺少用例而 `fail`。修订时编写输出长度校验失败，升级人工。没有误 pass。
-
-### 澄清可见路径
-
-```bash
-python -m orchestrator.run --doc examples/sample_doc.md --real-llm --auto-human --workflow-id wf-cpp-clarify-v3
-```
-
-```json
-{
-  "workflow_id": "wf-cpp-clarify-v3",
-  "state": "COMPLETED",
-  "req_review_status": "blocked",
   "generation_status": "draft_ready",
   "verdict": "fail",
   "human_decision": "resolve",
   "revision_attempt": 3
+}
+```
+
+首轮审查因多端会话、禁用账号、回跳参数、公开路径等范围内规则缺少用例而 `fail`。修订 3 轮后仍 fail，升级人工 resolve。没有误 pass。
+
+### 澄清闭环
+
+```bash
+python -m orchestrator.run --doc examples/sample_doc.md --real-llm --auto-human --workflow-id wf-tag-clarify
+```
+
+```json
+{
+  "workflow_id": "wf-tag-clarify",
+  "state": "COMPLETED",
+  "req_review_status": "blocked",
+  "generation_status": "draft_ready",
+  "verdict": "pass",
+  "human_decision": "approve",
+  "revision_attempt": 1
 }
 ```
 
@@ -92,27 +104,21 @@ python -m orchestrator.run --doc examples/sample_doc.md --real-llm --auto-human 
 → 人工澄清
 → 用例编写 draft_ready
 → 审查可见 clarification_ref
-→ 连续 fail
-→ 升级人工 resolve
+→ 首轮 fail（用例时间点/前置条件缺陷）
+→ 修订 1 轮
+→ 审查 pass
+→ 最终验收 approve
 ```
 
-审查输入包含 `artifacts/wf-cpp-clarify-v3/clarification/cr-001.json`。审查已使用澄清结论，例如“失败计数按规范化邮箱累计”，没有再把锁定策略未定义本身当作 fail 主因。fail 主要来自澄清仍未覆盖的邮箱规范化、非法格式是否计数，以及用例预期超出澄清范围。
+审查输入包含 `artifacts/wf-tag-clarify/clarification/cr-001.json`。澄清结论已写入锁定 5 次/15 分钟、统一失败提示、邮箱格式和会话 2 小时。首轮 fail 不再把“锁定策略未定义”当作主因，而是指出 TC-003/TC-004 锁定时刻不可判定、TC-005 会话过期时刻写错、TC-007 非法格式累计次数矛盾。修订后 `review-cs-001-v2` 为 `pass`，`gaps=[]`、`defects=[]`。
 
-## 后续澄清路径重跑
-
-自动澄清补全邮箱格式、锁定时长、空密码和会话过期回答后，又重跑了：
-
-- `wf-cpp-clarify-v4`
-- `wf-cpp-clarify-v5`
-- `wf-cpp-clarify-v6`
-
-三次都仍是 `blocked → 澄清 → 审查 fail → 修订 3 轮 → 升级`。澄清回答已经能回应邮箱格式和锁定策略，审查也不再把“锁定策略未定义”当作主因。最终 fail 主要来自用例步骤不可执行、解锁后计数清零覆盖不足，以及会话过期时长仍不够具体。
+此前 `wf-cpp-clarify-v4` 到 `v6` 连续 fail，主要是会话过期时长、空密码计数和解锁后计数重置仍不够具体。tag 代码这次跑通了澄清后 pass，说明自动澄清映射和审查口径已经能支撑该闭环；真实 LLM 仍可能波动。
 
 ## 仍需注意
 
 - `--auto-human` 仍是测试专用，不能替代人工澄清
-- 宽文档负向测试证明审查仍会 fail，但修订轮也可能因编写长度校验失败而提前升级
-- 歧义文档在澄清后仍可能连续 fail，这是审查保持严格，不是门禁回退
-- tag `mvp-0.3-real-hardening` 已打，指向 `7b735d8`
-- 本次提交后打 tag `mvp-0.3.1-real-hardening`，不移动旧 tag
+- 宽文档负向测试证明审查仍会 fail
+- 核心文档和澄清文档都可能需要修订轮，不能把单次首轮 pass 当作稳定承诺
+- tag `mvp-0.3-real-hardening` 指向 `7b735d8`，不移动
+- tag `mvp-0.3.1-real-hardening` 指向 `b9da4ef`
 - 阶段 D 尚未开始

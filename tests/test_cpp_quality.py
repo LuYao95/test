@@ -368,6 +368,72 @@ def test_auto_human_prefers_issue_id_mapping() -> None:
     assert "不计入失败次数" in email_rule
 
 
+def test_auto_human_mapping_covers_common_issue_ids() -> None:
+    from orchestrator.human import ISSUE_ID_ANSWERS
+
+    for issue_id in ("iss-001", "ISS-001", "ISSUE-001", "ISS-002", "ISSUE-002", "ISS-003", "ISSUE-003"):
+        assert issue_id in ISSUE_ID_ANSWERS
+        assert ISSUE_ID_ANSWERS[issue_id].strip()
+    lock_answer = answer_clarification_question(
+        "连续失败后的处理策略是什么？请明确失败次数阈值、计数周期与重置条件、触发后的状态、计数维度及解锁方式。",
+        0,
+        None,
+        issue_id="ISSUE-001",
+    )
+    assert "5 次" in lock_answer
+    assert "15 分钟" in lock_answer
+    empty_answer = answer_clarification_question("空邮箱或空密码提交时的预期行为是什么？", 0, None)
+    assert "空密码" in empty_answer
+    session_answer = answer_clarification_question("登录成功后的会话保持与跳转行为是什么？", 0, None)
+    assert "2 小时" in session_answer
+
+
+def test_clarified_lock_policy_does_not_fail_review(workspace: dict[str, Path]) -> None:
+    review = {
+        "schema_version": "1.0",
+        "agent_role": "requirement_reviewer",
+        "review_id": "rr-clarify-pass",
+        "doc_ref": "doc",
+        "overall_status": "blocked",
+        "issues": [
+            {
+                "issue_id": "ISSUE-001",
+                "severity": "blocker",
+                "location": "锁定",
+                "description": "连续失败后的处理策略尚未写明",
+                "impact": "无法编写锁定用例",
+                "suggested_clarification": "请明确锁定策略",
+            }
+        ],
+        "blocking_count": 1,
+        "major_count": 0,
+        "minor_count": 0,
+        "clarification_questions": ["连续失败多少次后锁定？锁定多久？"],
+        "unverified_assumptions": [],
+    }
+    case_set = _core_path_case_set()
+    case_review = _valid_case_review("pass")
+    case_review["coverage_matrix"][0]["case_ids"] = ["TC-001", "TC-002", "TC-003", "TC-004"]
+    client = FakeLLMClient([review, case_set, case_review])
+    runtime = Runtime(
+        mock=False,
+        human=ScriptedHumanGateway(),
+        artifacts_root=workspace["artifacts"],
+        audit_path=workspace["audit"],
+        idempotency_path=workspace["idempotency"],
+        llm_client=client,
+        llm_config=_config(),
+    )
+    result = Orchestrator(runtime).run(str(workspace["doc"]), workflow_id="wf-clarified-pass")
+    assert result["state"] == "COMPLETED"
+    assert result["req_review"]["overall_status"] == "blocked"
+    assert result["case_review"]["verdict"] == "pass"
+    notes = client.calls[-1]["messages"][1]["content"]
+    assert "clarification_notes" in notes
+    assert "15 分钟" in notes
+    assert "锁定策略未定义" not in (result["case_review"].get("return_items") or [])
+
+
 def test_clarification_ref_is_visible_to_reviewer(workspace: dict[str, Path]) -> None:
     review = {
         "schema_version": "1.0",

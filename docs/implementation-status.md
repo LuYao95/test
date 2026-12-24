@@ -4,15 +4,23 @@
 
 ## 当前阶段
 
-阶段 C++ 质量门禁已落地。核心文档真实 pass 路径 `wf-cpp-pass-v8` 达到 `verdict=pass`、`human_decision=approve`、`COMPLETED`。宽文档负向测试未误 pass。澄清路径已真实跑通 `blocked → 澄清 → 审查可见澄清结论`。默认仍走 Mock；配置 `.env` 后可用 `--real-llm`。
+阶段 C++ 质量门禁已落地。tag `mvp-0.3.1-real-hardening` 指向 `b9da4ef`。在该 tag 代码上重跑后：核心文档真实 pass、宽文档负向真实 fail、歧义文档澄清路径达到 `blocked → 澄清 → 审查 pass → approve → COMPLETED`。默认仍走 Mock；配置 `.env` 后可用 `--real-llm`。阶段 D 尚未开始。
 
 ## 最近一次 pytest
+
+tag 代码 `b9da4ef` 重跑：
 
 ```text
 56 passed, 1 skipped, 1 warning
 ```
 
-跳过项是默认关闭的真实 API 集成测试。
+补测试后：
+
+```text
+58 passed, 1 skipped, 1 warning
+```
+
+跳过项是默认关闭的真实 API 集成测试。只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。
 
 ## 文件树与职责
 
@@ -45,9 +53,9 @@
 |---|---|
 | Mock 全链路 | 已实现 |
 | 真实 fail / 升级路径 | 已验证 |
-| 真实 pass 路径 | 已走通 `wf-cpp-pass-v8`：pass → approve → COMPLETED |
-| 宽文档负向真实测试 | 已验证 `wf-cpp-wide-neg` 未误 pass |
-| 真实澄清可见路径 | 已验证 `wf-cpp-clarify-v3`：blocked → 澄清 → 审查可见 clarification_ref |
+| 真实 pass 路径 | tag 代码重跑 `wf-tag-pass`：pass → approve → COMPLETED |
+| 宽文档负向真实测试 | tag 代码重跑 `wf-tag-wide`：fail，未误 pass |
+| 真实澄清可见路径 | tag 代码重跑 `wf-tag-clarify`：blocked → 澄清 → 审查可见 clarification_ref → 修订后 pass |
 | 审查可见澄清结论 | 已实现 |
 | 答非所问澄清拒绝 | 已实现 |
 | 用例长度一致性检查 | 已实现 |
@@ -60,7 +68,7 @@
 | Redis/S3/Web/A2A/MCP | 未实现 |
 | git tag `mvp-0.3-conditional` | 已打 |
 | git tag `mvp-0.3-real-hardening` | 已打，指向 `7b735d8` |
-| git tag `mvp-0.3.1-real-hardening` | 本次提交后打上，包含 tag 后的自动澄清与编写 prompt 收口 |
+| git tag `mvp-0.3.1-real-hardening` | 已打，指向 `b9da4ef` |
 
 ## 验收命令
 
@@ -69,12 +77,20 @@ pytest tests/ -v
 python -m orchestrator.run --doc examples/sample_doc.md --mock --auto-human
 python -m orchestrator.run --doc examples/sample_doc_pass.md --real-llm --auto-human
 python -m orchestrator.run --doc examples/sample_doc_wide.md --real-llm --auto-human
+python -m orchestrator.run --doc examples/sample_doc.md --real-llm --auto-human
+```
+
+真实集成测试：
+
+```bash
+set MAS_RUN_INTEGRATION=1
+pytest tests/test_llm_gateway_contract.py::test_real_llm_integration_skipped_without_key -v
 ```
 
 ## 已知风险
 
 - `--auto-human` 仍是测试专用；已补邮箱格式、锁定时长、空密码和会话过期的测试回答，未命中时回退关键词
 - 编写首轮限制 8 到 12 条用例，是避免 JSON 截断的临时策略，不是长期质量上限
-- 歧义文档 `examples/sample_doc.md` 在自动澄清后仍可能连续 fail，因为审查会继续追问会话时长、计数重置等细节
+- 真实 LLM 仍有波动：`wf-tag-pass` 经过 2 轮修订后才 pass；`wf-tag-clarify` 首轮审查因用例时间点/前置条件缺陷 fail，修订 1 轮后 pass
 - 当前超时实现针对单进程同步调用
 - 阶段 D 的多文档并行、Web 队列、Redis/S3/A2A/MCP 尚未开始
