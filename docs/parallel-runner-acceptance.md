@@ -10,9 +10,11 @@
 旧回滚点：`mvp-0.3.4-real-hardening` / `a7bd9a8` 不移动。  
 不打新的 `real-hardening` tag。
 
-建议评审口径：
+评审结论口径：
 
-> 并行调度已在“不同 `workflow_id` 并行、同一 `workflow_id` 串行、当前 SQLite/本地 artifacts/InMemoryBus 不替换”的限定范围内进入评审；是否通过，需以并发边界测试和评审核对为准。该结论不包含 Web/IM、Redis/S3、可调度超时、删除 `main`、同一 workflow 内并行或存储后端替换。
+> 并行调度已在“不同 `workflow_id` 并行、同一 `workflow_id` 串行、当前 SQLite/本地 artifacts/InMemoryBus 不替换”的限定范围内通过评审。该结论不包含 Web/IM、Redis/S3、可调度超时、删除 `main`、同一 `workflow_id` 内并行、存储后端替换或全并发安全。并行调度通过不自动批准下一项开工。
+
+> 上述通过结论以本文对照表及对应测试断言为准；不得将“9 项核对”外推为所有并发场景或所有存储后端已覆盖。
 
 ## 完成标准
 
