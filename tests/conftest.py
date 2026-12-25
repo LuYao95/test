@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,15 @@ import pytest
 from orchestrator.human import ScriptedHumanGateway
 from orchestrator.runtime import Runtime
 from orchestrator.state_machine import Orchestrator
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    if os.environ.get("MAS_RUN_INTEGRATION") == "1":
+        return
+    skip_integration = pytest.mark.skip(reason="set MAS_RUN_INTEGRATION=1 to run real LLM integration tests")
+    for item in items:
+        if "integration" in item.keywords:
+            item.add_marker(skip_integration)
 
 
 @pytest.fixture

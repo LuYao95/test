@@ -7,11 +7,10 @@
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
 - GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
-- 当前阶段基线 tag：`mvp-0.3.10-human-queue`，指向 `95ebd99`
-- 适配层实现提交：`59c2061`
-- 本项回滚点：`mvp-0.3.9-audit-reporting-close` / `81ec7d8`
-- 功能回滚点：`mvp-0.3.8-audit-reporting` / `78a9938`
-- 更早回滚点：`mvp-0.3.7-timeout-baseline` / `888d158`，`mvp-0.3.6-parallel-runtime` / `d8dc641`，`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
+- 当前阶段基线 tag：`mvp-0.3.11-human-queue-close`，指向 `3d97a48`
+- 本项回滚点：`mvp-0.3.11-human-queue-close` / `3d97a48`
+- 功能回滚点：`mvp-0.3.10-human-queue` / `95ebd99`
+- 更早回滚点：`mvp-0.3.9-audit-reporting-close` / `81ec7d8`，`mvp-0.3.7-timeout-baseline` / `888d158`，`mvp-0.3.6-parallel-runtime` / `d8dc641`，`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
 
 ## 角色
@@ -82,11 +81,11 @@ python -m orchestrator.human_api list
 pytest tests/ -v
 ```
 
-默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。需要真实凭据时：
+默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。真实闭环覆盖澄清、核心 pass 和宽文档路径，说明见 `docs/real-llm-integration.md`。需要真实凭据时：
 
 ```bash
 set MAS_RUN_INTEGRATION=1
-pytest tests/test_llm_gateway_contract.py::test_real_llm_integration_skipped_without_key -v
+pytest tests/test_real_llm_integration.py -v
 ```
 
 Agent 在 `REQ_REVIEW_RUNNING` / `CASE_GEN_RUNNING` / `CASE_REVIEW_RUNNING` 超时后会重试一次，再失败升级人工。
