@@ -7,11 +7,10 @@
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
 - GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
-- 当前阶段基线 tag：`mvp-0.3.8-audit-reporting`，指向 `78a9938`
-- 统计实现提交：`c9f46e2`
-- 本项回滚点：`mvp-0.3.7-timeout-baseline` / `888d158`
-- 功能回滚点：`mvp-0.3.6-parallel-runtime` / `d8dc641`
-- 更早回滚点：`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
+- 当前阶段基线 tag：`mvp-0.3.9-audit-reporting-close`，指向 `81ec7d8`
+- 本项回滚点：`mvp-0.3.9-audit-reporting-close` / `81ec7d8`
+- 功能回滚点：`mvp-0.3.8-audit-reporting` / `78a9938`
+- 更早回滚点：`mvp-0.3.7-timeout-baseline` / `888d158`，`mvp-0.3.6-parallel-runtime` / `d8dc641`，`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
 
 ## 角色
@@ -62,6 +61,16 @@ python -m orchestrator.report --all
 ```
 
 统计口径与限制见 `docs/audit-reporting.md`。该报表不是生产监控平台。
+
+人类门禁队列适配层：
+
+```bash
+python -m orchestrator.run --doc examples/sample_doc.md --mock --human-queue
+set MAS_HUMAN_TOKEN=replace-me
+python -m orchestrator.human_api list
+```
+
+说明见 `docs/web-im-human-queue.md`。这不是生产级权限平台。
 
 `--real-llm` 缺少必要环境变量时会直接报错，不会静默回退到 Mock。模型输出必须通过现有 Schema；失败会重试一次，再失败进入人工升级。
 `--auto-human` 仅用于测试和演示。真实使用时应人工回答澄清问题；答非所问的澄清会被拒绝，不会进入用例编写。自动澄清优先按 `issue_id` 映射固定回答，匹配不到时再按问题关键词回答。
