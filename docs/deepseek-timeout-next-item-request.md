@@ -12,8 +12,8 @@
 ## 1. 当前已确认状态
 
 - GitHub 默认分支：`master`
-- `origin/master` / `HEAD`：`13ddbad755c8f5f9428bd6c5e9e4e2a7bf25da37`
-- 工作区：提交本请求前，仅有上一份确认稿 `docs/deepseek-timeout-worktree-clean.md` 未提交
+- `origin/master` / `HEAD`：以本次提交并 push 后的 `master` 为准
+- 工作区：本请求与上一份确认稿一并提交后应保持干净
 - 可调度超时：本项收口完成；限定范围内有条件通过
 - 超时实施提交：`a658e67`
 - 当前超时项回滚点：`mvp-0.3.6-parallel-runtime` / `d8dc641`
