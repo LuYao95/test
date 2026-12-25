@@ -6,7 +6,7 @@
 
 条件：
 
-1. 评审材料已提交并 push：`58e47a6` `docs: add timeout review evidence and boundary tests`
+1. 评审材料已提交并 push：`58e47a6` `docs: add timeout review evidence and boundary tests`。该提交不是纯 docs-only，同时改了 `tests/test_schedulable_timeout.py`，补表结构字段和同 state 不互相清除测试；未改运行时代码。
 2. 重启后的重试语义按已知限制记录，不声称“重启后仍严格只重试一次”
 3. 本结论落库，明确通过范围、不能写成、继续禁止和回滚点
 
@@ -20,7 +20,8 @@
 - 回滚点：`mvp-0.3.6-parallel-runtime` / `d8dc641`
 - 更早回滚点：`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 旧 tag 不移动；本次不打新的 `real-hardening` tag
-- GitHub 默认分支已切到 `master`；`main` 未删除。关闭证据见此前 D0 收口记录
+- 默认分支已关闭：GitHub 默认分支是 `master`，`main` 未删除。关闭证据指向 `docs/d0-formal-review-conclusion.md` 的“默认分支处理结果”，收口提交 `ef40bd7`
+- 重启后重试语义限制已记录：不保证“重启后仍严格只重试一次”
 
 ## 通过范围只覆盖
 
