@@ -24,11 +24,12 @@
 - 并行调度正式结论见 `docs/parallel-runner-formal-review-conclusion.md`：限定范围内通过；不自动批准下一项
 - 并行调度基线 tag：`mvp-0.3.6-parallel-runtime` / `d8dc641`
 - 可调度超时验收见 `docs/timeout-acceptance.md`
+- 可调度超时正式评审材料见 `docs/deepseek-timeout-review.md`
 
 ## 最近一次 pytest
 
 ```text
-86 passed, 1 skipped, 1 warning
+88 passed, 1 skipped, 1 warning
 ```
 
 跳过项是默认关闭的真实 API 集成测试。

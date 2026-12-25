@@ -10,6 +10,10 @@
 旧回滚点：`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8` 不移动。  
 不打新的 `real-hardening` tag。
 
+建议评审口径：
+
+> 可调度超时已在“本地 SQLite 超时登记、当前 SQLite/本地 artifacts/InMemoryBus 不替换、不同 `workflow_id` 并行、同一 `workflow_id` 串行”的限定范围内进入评审；是否通过，需以验收对照和测试断言为准。该结论不包含 Web/IM、Redis/S3、同一 `workflow_id` 内并行、删除 `main`、存储后端替换、全并发安全或分布式可调度超时。
+
 ## 完成标准
 
 1. 超时登记持久化，键为 `workflow_id + state`。
@@ -24,6 +28,23 @@
 10. 不替换 SQLite、本地 artifacts、`InMemoryBus`。
 11. `--auto-human` 仍仅用于测试。真实集成测试继续手动，不默认进 CI。
 12. `pytest tests/ -v` 通过。
+
+## 完成标准与测试对照
+
+| 标准 | 证据 |
+|---|---|
+| 1. 持久化键 `workflow_id + state` | 表字段：`workflow_id`、`state`、`started_at`、`heartbeat_at`；`test_timeout_schema_records_state_and_heartbeat_fields` |
+| 2–4. 可配置、心跳、重试后升级 | `orchestrator.yaml`；`test_agent_timeout_retries_then_escalates` 断言 `agent_timeout`、`retry_count`、升级人工 |
+| 5. 超时写审计 | 同上 |
+| 6. 重启恢复并 tick | `test_restart_recovers_and_ticks_expired_registration` |
+| 7. 并行超时隔离 | `test_parallel_timeout_does_not_pollute_sibling_workflow`；`test_same_state_timeouts_do_not_clear_each_other` |
+| 8. 同一 workflow 串行 | 既有状态机与并行 runner 限定 |
+| 9. 超时后 workflow_id 不可复用 | 标记是 `artifacts/{workflow_id}/` 目录独占创建，不是超时表；`test_timed_out_workflow_id_cannot_be_reused` |
+| 10. 不替换存储 | 仍用本地 sqlite / artifacts / `InMemoryBus` |
+| 11. 真实集成默认跳过 | `test_real_llm_integration_skipped_without_key` |
+| 12. pytest 通过 | 见评审材料 |
+
+已知限制：超时表不记录 `attempt`。重试次数记在审计 `agent_timeout.retry_count`，不写成超时登记已覆盖 attempt 字段。
 
 ## 回滚检查点
 

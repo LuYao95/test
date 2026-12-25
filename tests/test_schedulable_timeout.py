@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sqlite3
 import time
 from pathlib import Path
 
@@ -9,6 +10,40 @@ from orchestrator.runtime import Runtime
 from orchestrator.state_machine import Orchestrator
 from orchestrator.timeout import TimeoutScheduler
 from tests.test_timeout import SlowReviewer
+
+
+def test_timeout_schema_records_state_and_heartbeat_fields(tmp_path: Path) -> None:
+    path = tmp_path / "timeouts.sqlite"
+    scheduler = TimeoutScheduler(30, path=path)
+    scheduler.enter("wf-schema-timeout", "REQ_REVIEW_RUNNING")
+    scheduler.heartbeat("wf-schema-timeout")
+    with sqlite3.connect(path) as conn:
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(timeout_registrations)").fetchall()}
+        row = conn.execute(
+            """
+            SELECT workflow_id, state, started_at, heartbeat_at
+            FROM timeout_registrations
+            WHERE workflow_id = ? AND state = ?
+            """,
+            ("wf-schema-timeout", "REQ_REVIEW_RUNNING"),
+        ).fetchone()
+    assert columns == {"workflow_id", "state", "started_at", "heartbeat_at"}
+    assert row is not None
+    assert row[0] == "wf-schema-timeout"
+    assert row[1] == "REQ_REVIEW_RUNNING"
+    assert float(row[3]) >= float(row[2])
+
+
+def test_same_state_timeouts_do_not_clear_each_other(tmp_path: Path) -> None:
+    path = tmp_path / "timeouts.sqlite"
+    scheduler = TimeoutScheduler(30, path=path)
+    scheduler.enter("wf-state-a", "REQ_REVIEW_RUNNING")
+    scheduler.enter("wf-state-b", "REQ_REVIEW_RUNNING")
+    scheduler.leave("wf-state-a")
+
+    recovered = TimeoutScheduler(30, path=path)
+    assert "wf-state-a" not in recovered.running
+    assert recovered.running["wf-state-b"]["state"] == "REQ_REVIEW_RUNNING"
 
 
 def test_timeout_registration_survives_new_scheduler_instance(tmp_path: Path) -> None:
