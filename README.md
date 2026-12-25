@@ -7,8 +7,9 @@
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
 - GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
-- 当前阶段基线 tag：`mvp-0.3.7-timeout-baseline`，指向 `888d158`
-- 超时运行时实施提交：`a658e67`
+- 当前阶段基线 tag：`mvp-0.3.8-audit-reporting`，指向 `78a9938`
+- 统计实现提交：`c9f46e2`
+- 本项回滚点：`mvp-0.3.7-timeout-baseline` / `888d158`
 - 功能回滚点：`mvp-0.3.6-parallel-runtime` / `d8dc641`
 - 更早回滚点：`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
