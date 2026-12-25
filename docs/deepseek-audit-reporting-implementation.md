@@ -21,7 +21,8 @@
    - 文件：`docs/audit-reporting-acceptance.md`
 6. 实现提交：
    - `c9f46e2` `feat: add read-only workflow audit statistics report`
-7. 本评审材料提交后，`HEAD` / `origin/master` 应对齐，工作区应干净
+7. 评审材料提交：`8ae862d` `docs: add audit reporting implementation evidence`
+8. 本哈希补记提交后，`HEAD` / `origin/master` 应对齐，工作区应干净
 
 `git show --stat 02ea496`：
 
@@ -83,7 +84,7 @@ tests/test_audit_reporting.py | 251 ++++++++++++++++++++++++++
 
 ## 4. 测试
 
-在实现提交 `c9f46e2` 上重跑：
+在实现提交 `c9f46e2` 上重跑，且该结果在评审材料提交 `8ae862d` 之前取得：
 
 ```text
 97 passed, 1 skipped, 1 warning
