@@ -56,6 +56,7 @@ def _run_real_workflow(
 @pytest.mark.integration
 def test_real_llm_missing_config_does_not_fallback_to_mock(monkeypatch) -> None:
     _require_integration()
+    monkeypatch.setattr("llm.config.load_dotenv", lambda path=None: None)
     monkeypatch.delenv("MAS_LLM_API_KEY", raising=False)
     with pytest.raises(LLMConfigError) as exc:
         Runtime(mock=False, human=ScriptedHumanGateway())
