@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-阶段 C++ 为**有条件收口 / 工程收口**，不是稳定质量封版。P1 有条件通过。`wf-p1-clarify-4` 漏检已补运行时校验，并完成真实回归。D0 已收口。D1 已限定通过。并行调度已在限定范围内通过评审。当前实施可调度超时，完成标准见 `docs/timeout-acceptance.md`。
+阶段 C++ 为**有条件收口 / 工程收口**，不是稳定质量封版。P1 有条件通过。`wf-p1-clarify-4` 漏检已补运行时校验，并完成真实回归。D0 已收口。D1 已限定通过。并行调度已在限定范围内通过评审。可调度超时已在限定范围内有条件通过评审，不自动批准下一项。
 
 - 真实路径验收证据绑定 `mvp-0.3.1-real-hardening` / `b9da4ef`
 - `mvp-0.3.2-real-hardening` / `49f9d7e` 为补测与文档基线
@@ -25,11 +25,12 @@
 - 并行调度基线 tag：`mvp-0.3.6-parallel-runtime` / `d8dc641`
 - 可调度超时验收见 `docs/timeout-acceptance.md`
 - 可调度超时正式评审材料见 `docs/deepseek-timeout-review.md`
+- 可调度超时正式结论见 `docs/timeout-formal-review-conclusion.md`：限定范围内有条件通过；不自动批准下一项
 
 ## 最近一次 pytest
 
 ```text
-88 passed, 1 skipped, 1 warning
+89 passed, 1 skipped, 1 warning
 ```
 
 跳过项是默认关闭的真实 API 集成测试。
@@ -61,7 +62,7 @@
 | D1 多 workflow 隔离 | 已实现（同 Runtime 连续运行隔离） |
 | D1 `workflow_id + message_id` 幂等键 | 已实现 |
 | 多进程并行 runner | 限定范围内通过评审 |
-| 可调度超时 | 已实现，待评审 |
+| 可调度超时 | 限定范围内有条件通过评审 |
 | Web/IM、存储替换 | 未开始 |
 
 ## 已知风险
@@ -72,5 +73,6 @@
 - D1 已在限定范围内通过评审，不自动批准下一项
 - 并行调度已在限定范围内通过评审，不得外推为全并发安全
 - 迁移中途失败仅覆盖复制后失败这一条路径，不得写成全部覆盖
-- Web/IM、存储替换、可调度超时尚未开始
-- 并行调度回滚点是 `mvp-0.3.5-d1-runtime` / `1bcbf26`
+- 可调度超时已在限定范围内有条件通过评审；重启后不恢复 retry_count
+- Web/IM、存储替换尚未开始
+- 可调度超时回滚点是 `mvp-0.3.6-parallel-runtime` / `d8dc641`

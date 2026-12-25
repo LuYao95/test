@@ -10,9 +10,9 @@
 旧回滚点：`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8` 不移动。  
 不打新的 `real-hardening` tag。
 
-建议评审口径：
+评审结论口径：
 
-> 可调度超时已在“本地 SQLite 超时登记、当前 SQLite/本地 artifacts/InMemoryBus 不替换、不同 `workflow_id` 并行、同一 `workflow_id` 串行”的限定范围内进入评审；是否通过，需以验收对照和测试断言为准。该结论不包含 Web/IM、Redis/S3、同一 `workflow_id` 内并行、删除 `main`、存储后端替换、全并发安全或分布式可调度超时。
+> 可调度超时已在“本地 SQLite 超时登记、当前 SQLite/本地 artifacts/InMemoryBus 不替换、不同 `workflow_id` 并行、同一 `workflow_id` 串行”的限定范围内有条件通过评审。该结论不包含 Web/IM、Redis/S3、同一 `workflow_id` 内并行、删除 `main`、存储后端替换、全并发安全或分布式可调度超时。可调度超时通过不自动批准下一项开工。
 
 ## 完成标准
 
@@ -44,7 +44,7 @@
 | 11. 真实集成默认跳过 | `test_real_llm_integration_skipped_without_key` |
 | 12. pytest 通过 | 见评审材料 |
 
-已知限制：超时表不记录 `attempt`。重试次数记在审计 `agent_timeout.retry_count`，不写成超时登记已覆盖 attempt 字段。
+已知限制：超时表不记录 `attempt`。同一进程内重试 1 次后升级，重试次数记在审计 `agent_timeout.retry_count`。进程重启后不恢复 `retry_count`，也不自动重跑 Agent；`tick()` 只报告过期登记。不得声称“重启后仍严格只重试一次”。见 `test_restart_tick_does_not_restore_retry_count_or_rerun_agent`。
 
 ## 回滚检查点
 

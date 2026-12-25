@@ -57,6 +57,19 @@ def test_timeout_registration_survives_new_scheduler_instance(tmp_path: Path) ->
     assert second.running["wf-persist-timeout"]["state"] == "REQ_REVIEW_RUNNING"
 
 
+def test_restart_tick_does_not_restore_retry_count_or_rerun_agent(tmp_path: Path) -> None:
+    path = tmp_path / "timeouts.sqlite"
+    first = TimeoutScheduler(0.01, path=path)
+    first.enter("wf-restart-retry", "REQ_REVIEW_RUNNING")
+    time.sleep(0.02)
+
+    recovered = TimeoutScheduler(0.01, path=path)
+    expired = recovered.tick()
+    assert expired[0]["workflow_id"] == "wf-restart-retry"
+    assert "attempt" not in recovered.running["wf-restart-retry"]
+    assert recovered.running["wf-restart-retry"]["state"] == "REQ_REVIEW_RUNNING"
+
+
 def test_restart_recovers_and_ticks_expired_registration(tmp_path: Path) -> None:
     path = tmp_path / "timeouts.sqlite"
     first = TimeoutScheduler(0.01, path=path)
