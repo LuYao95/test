@@ -1,8 +1,8 @@
 # 可调度超时正式评审结论
 
-结论：可调度超时在限定范围内有条件通过评审。
+结论：可调度超时本项收口完成。限定范围内有条件通过评审，评审结论与仓库卫生项已关闭。
 
-> 可调度超时已在“本地 SQLite 超时登记、当前 SQLite/本地 artifacts/InMemoryBus 不替换、不同 `workflow_id` 并行、同一 `workflow_id` 串行”的限定范围内有条件通过评审。该结论不包含 Web/IM、Redis/S3、同一 `workflow_id` 内并行、删除 `main`、存储后端替换、全并发安全或分布式可调度超时。可调度超时通过不自动批准下一项开工。
+> 可调度超时已在“本地 SQLite 超时登记、当前 SQLite/本地 artifacts/InMemoryBus 不替换、不同 `workflow_id` 并行、同一 `workflow_id` 串行”的限定范围内有条件通过评审，评审结论与仓库卫生收口完成。该结论不包含 Web/IM、Redis/S3、同一 `workflow_id` 内并行、删除 `main`、存储后端替换、全并发安全或分布式可调度超时。可调度超时通过不自动批准下一项开工。
 
 条件：
 
@@ -22,6 +22,7 @@
 - 旧 tag 不移动；本次不打新的 `real-hardening` tag
 - 默认分支已关闭：GitHub 默认分支是 `master`，`main` 未删除。关闭证据指向 `docs/d0-formal-review-conclusion.md` 的“默认分支处理结果”，收口提交 `ef40bd7`
 - 重启后重试语义限制已记录：不保证“重启后仍严格只重试一次”
+- 仓库卫生：`dbcd033` 已提交并 push，工作区干净；未打新的 `real-hardening` tag
 
 ## 通过范围只覆盖
 
