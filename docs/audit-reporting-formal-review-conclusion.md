@@ -1,6 +1,6 @@
 # 按 workflow_id 的审计统计与治理报表正式评审结论
 
-结论：按 `workflow_id` 的审计统计与治理报表本项收口完成。限定范围内有条件通过评审。
+结论：按 `workflow_id` 的审计统计与治理报表本项收口完成。限定范围内有条件通过评审，评审结论、阶段基线 tag 与仓库卫生项已关闭。
 
 > 按 `workflow_id` 的审计统计与治理报表已在“只读、基于现有审计日志/工件、当前 SQLite/本地 artifacts/InMemoryBus 不替换、不同 `workflow_id` 并行、同一 `workflow_id` 串行”的限定范围内有条件通过评审。该结论不包含 Web/IM、Redis/S3、同一 `workflow_id` 内并行、删除 `main`、生产监控平台或全量质量结论。统计报表通过不自动批准下一项开工。
 
@@ -9,7 +9,8 @@
 1. `8ae862d` 及补记提交 `690d73c` 已 push；落库前 `HEAD` / `origin/master` 均为 `690d73c`，工作区干净
 2. 最终 HEAD `690d73c` 重跑 `pytest tests/ -v -rs`：`97 passed, 1 skipped, 1 warning`
 3. 报表口径按 `docs/audit-reporting.md` 和 `docs/audit-reporting-acceptance.md` 落库
-4. 本结论落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.8-audit-reporting`，旧 tag 不移动
+4. 本结论落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.8-audit-reporting`，指向 `78a9938`，旧 tag 不移动
+5. 最终确认稿已 docs-only 提交：`21bf90f`；其后运行时未变
 
 本结论依据 DeepSeek 对 `docs/deepseek-audit-reporting-implementation.md` 的判定落库。实现侧不能直接与 DeepSeek 对话。
 
