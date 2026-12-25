@@ -23,7 +23,7 @@ python -m orchestrator.report --workflow-id wf-xxxx --audit logs/audit.jsonl --a
 - `revision_attempt`：优先 `final_report.json`；缺失时回退为 fail 审查次数。
 - 首轮 fail 原因：第一份 fail 审查的 `gaps[].gap_type` 与 `return_items[].reason`。
 - 误 pass：存在 `verdict=pass` 且存在最终验收 `approve`/`reject` 时可判定；`reject` 记为误 pass，`approve` 记为未发现误 pass。这是治理标记，不是质量结论。
-- 误拒：仅当 `verdict=fail` 且升级裁决 `resolve` 时可判定。这是治理标记，不是质量结论。
+- 误拒：仅当 `verdict=fail` 且升级裁决 `resolve` 时可判定。这是治理标记，不是质量结论；它只表示审查 fail 与升级放行可对照，不等于人工判定该 fail 为误拒。
 - 漏检：没有独立金标准，默认 `determinable=false`、`value=null`，不能写成 `0` 或质量合格。
 
 日志完好时，报表 `replay` 中的事件计数、人类决策列表和状态转换终点应与 `AuditLog.events_for(workflow_id)` 一致。
