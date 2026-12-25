@@ -22,7 +22,7 @@ pytest tests/test_real_llm_integration.py -v
 ## 覆盖路径
 
 - `examples/sample_doc.md`：澄清闭环
-- `examples/sample_doc_pass.md`：核心 pass 路径
+- `examples/sample_doc_pass.md`：核心文档闭环。测试断言到达 `COMPLETED`，不强制 `verdict=pass`
 - `examples/sample_doc_wide.md`：宽文档负向 fail/升级路径
 
 人类门禁使用测试专用 `ScriptedHumanGateway`。`--auto-human` 仍仅用于测试。
@@ -36,6 +36,7 @@ pytest tests/test_real_llm_integration.py -v
 ## 限制
 
 1. 真实模型输出不稳定，单次通过不能写成质量合格。
-2. 宽文档路径允许 fail 后修订或升级。
-3. 漏检默认不可判定。
-4. 本项不默认进 CI，也不是生产监控。
+2. 核心文档路径本次真实运行最终 `verdict=fail` 后人工 `resolve`，只验证了升级闭环，未验证稳定 pass。
+3. 宽文档路径允许 fail 后修订或升级。
+4. 漏检默认不可判定。
+5. 本项不默认进 CI，也不是生产监控。
