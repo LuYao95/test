@@ -13,8 +13,8 @@
 - 该提交只改：
   - `README.md`
   - `docs/deepseek-audit-reporting-conditional-pass.md`
-- 补证前 `HEAD` / `origin/master` 均为 `64d715213f2efc26cccd337bdd1df113c3e3556f`
-- 补证前工作区干净
+- 补证前提交后 `HEAD` / `origin/master` 均为 `64d715213f2efc26cccd337bdd1df113c3e3556f`
+- 本补证提交并 push 后，工作区应干净，`HEAD` / `origin/master` 应对齐
 
 ## 2. tag 指向与测试对齐
 
@@ -28,13 +28,10 @@
   - `docs/audit-reporting.md`
   - `docs/deepseek-audit-reporting-conditional-pass.md`
 - 运行时代码未变：`orchestrator/`、`tests/`、`schemas/`、`agents/` 在 `690d73c..64d7152` 无差异
-- 已在当前 HEAD `64d7152` 重跑 `pytest tests/ -v -rs`：
+- 已在 `64d7152` 重跑 `pytest tests/ -v -rs`：`97 passed, 1 skipped, 1 warning`
+- 本补证提交后，又在当前 HEAD 重跑一次，结果仍是 `97 passed, 1 skipped, 1 warning`
 
-```text
-97 passed, 1 skipped, 1 warning
-```
-
-说明：tag 仍指向结论提交 `78a9938`，不移动。`64d7152` 是结论之后的 docs-only 收口证据提交。测试在 `64d7152` 上重跑，覆盖 tag 指向提交之后的文档快照；运行时与 `78a9938`、`690d73c` 相同。
+说明：tag 仍指向结论提交 `78a9938`，不移动。`64d7152` 与本补证提交都是结论之后的 docs-only 提交。运行时与 `78a9938`、`690d73c` 相同。
 
 ## 3. 旧 tag
 
