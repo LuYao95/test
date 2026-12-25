@@ -7,7 +7,9 @@
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
 - GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
-- 当前运行时基线 tag：`mvp-0.3.6-parallel-runtime`，指向 `d8dc641`
+- 当前阶段基线 tag：`mvp-0.3.7-timeout-baseline`，指向 `888d158`
+- 超时运行时实施提交：`a658e67`
+- 功能回滚点：`mvp-0.3.6-parallel-runtime` / `d8dc641`
 - 更早回滚点：`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
 
@@ -51,6 +53,15 @@ python -m orchestrator.run --doc examples/sample_doc.md --mock --auto-human
 python -m orchestrator.run --doc examples/sample_doc.md --real-llm
 ```
 
+按 `workflow_id` 只读查看审计统计：
+
+```bash
+python -m orchestrator.report --workflow-id wf-xxxx
+python -m orchestrator.report --all
+```
+
+统计口径与限制见 `docs/audit-reporting.md`。该报表不是生产监控平台。
+
 `--real-llm` 缺少必要环境变量时会直接报错，不会静默回退到 Mock。模型输出必须通过现有 Schema；失败会重试一次，再失败进入人工升级。
 `--auto-human` 仅用于测试和演示。真实使用时应人工回答澄清问题；答非所问的澄清会被拒绝，不会进入用例编写。自动澄清优先按 `issue_id` 映射固定回答，匹配不到时再按问题关键词回答。
 
@@ -76,7 +87,7 @@ Mock 主路径：`blocked → 澄清 → 编写 → 审查 fail → 修订 → �
 - `agents/*/prompt.txt`、`schema.json`、`client.py`：角色契约与真实调用封装
 - `llm/`：LLM 网关、配置、Fake/OpenAI 兼容客户端
 - `schemas/`：消息信封、人类决策、工件引用
-- `orchestrator/`：状态机、校验、工件、审计、幂等、超时调度
+- `orchestrator/`：状态机、校验、工件、审计、幂等、超时调度、只读统计报表
 - `artifacts/{workflow_id}/`：不可变工件
 - `artifacts/{workflow_id}/llm_traces/`：真实/Fake LLM 调用追踪
 - `logs/audit.jsonl`：审计日志
