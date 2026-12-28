@@ -7,9 +7,9 @@
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
 - GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
-- 当前阶段基线 tag：`mvp-0.3.12-real-llm-integration`，指向 `f6c8b69`
-- 本项回滚点：`mvp-0.3.11-human-queue-close` / `3d97a48`
-- 功能回滚点：`mvp-0.3.10-human-queue` / `95ebd99`
+- 当前阶段基线 tag：`mvp-0.3.14-core-pass-stability`，指向 `9d2c475`
+- 本项回滚点：`mvp-0.3.13-real-llm-integration-close` / `ab75393`
+- 功能回滚点：`mvp-0.3.12-real-llm-integration` / `f6c8b69`
 - 更早回滚点：`mvp-0.3.9-audit-reporting-close` / `81ec7d8`，`mvp-0.3.7-timeout-baseline` / `888d158`，`mvp-0.3.6-parallel-runtime` / `d8dc641`，`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
 
