@@ -64,7 +64,15 @@ workflow：`.github/workflows/controlled-real-llm-integration.yml`
 - digest：`sha256:c832022c84d50b76b9a7aff115d69eb64d84d959059b63ced07aaf1397170df6`
 - 产生于 runtime
 
-workflow 只上传 `logs/controlled_ci/*.json`。公开 API 可核对工件元数据；下载摘要包需要登录授权，本记录未逐文件打开摘要内容，因此不能复述摘要字段值。
+workflow 只上传 `logs/controlled_ci/*.json`。公开 API 可核对工件元数据。本记录落库时尚未逐文件打开摘要内容；后续已完成内容核验，见 `docs/controlled-real-llm-ci-artifact-verification.md`，提交 `b96c57a`。
+
+核验结果：
+
+- zip SHA256 与 GitHub digest 一致
+- 解压仅 3 个脱敏 JSON：`wf-real-clarify-summary.json`、`wf-real-pass-summary.json`、`wf-real-wide-summary.json`
+- 未出现 `raw_output`、`llm_traces`、`MAS_LLM_API_KEY`、`api_key`、`sk-`、`Bearer`
+- 本次样本：澄清闭环 `pass` + `approve`；核心 pass 路径 `fail → resolve`；宽文档路径 `fail → resolve`
+- 该核验只关闭“摘要包未逐文件打开”这一事实限制，不能写成默认 CI 已覆盖真实闭环、真实 LLM 已稳定验证或核心 pass 路径已稳定 pass
 
 `.env`、API Key、`raw_output`、`llm_traces`、真实用户数据不入库。
 
@@ -86,7 +94,9 @@ workflow 只上传 `logs/controlled_ci/*.json`。公开 API 可核对工件元�
 4. 漏检默认不可判定。
 5. `--auto-human` / `ScriptedHumanGateway` 仅测试用。
 6. 运行日志有 GitHub 警告：`upload-artifact@v4` 仍使用 Node.js 20，将被弃用。该警告不影响本次测试通过。
-7. 生产发布批准保留，但暂不执行。
+7. 摘要工件内容核验已完成；关闭的只是“摘要包未逐文件打开”这一事实限制。
+8. 核心 pass 路径本次是 `fail → resolve`，不能写成稳定 pass。
+9. 生产发布批准保留，但暂不执行。
 
 ## 不能写成
 
@@ -96,4 +106,5 @@ workflow 只上传 `logs/controlled_ci/*.json`。公开 API 可核对工件元�
 - 质量合格
 - 风险已消除
 - 已经执行生产发布
+- 核心 pass 路径已稳定 pass
 - 已经实施 Redis/S3、同一 workflow 内并行、删除 main、生产级权限平台或生产监控平台
