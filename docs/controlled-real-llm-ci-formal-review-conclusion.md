@@ -1,22 +1,23 @@
 # 受控真实集成进 CI 正式评审结论
 
-结论：受控真实集成进 CI 技术收口完成。限定范围内有条件通过评审。配置与契约测试完成，未在 GitHub 实际运行。README 基线记录滞后。
+结论：受控真实集成进 CI 本项完全收口。限定范围内有条件通过评审。README 已补记，文档与基线一致。配置与契约测试完成，未在 GitHub 实际运行。
 
-> 受控真实集成进 CI，在“仅手动或定时触发、不默认每次 PR、只跑三条路径、失败只告警、密钥不入库、默认 pytest 仍跳过真实集成、不改状态机/Schema/审查标准”的限定范围内有条件通过评审。该结论不包含质量合格结论、生产发布执行、Redis/S3、同一 `workflow_id` 内并行或删除 `main`。本项通过不自动批准下一项开工。
+> 受控真实集成进 CI，本项完全收口：在“仅手动或定时触发、不默认每次 PR、只跑三条路径、失败只告警、密钥不入库、默认 pytest 仍跳过真实集成、不改状态机/Schema/审查标准”的限定范围内有条件通过评审。该结论不包含质量合格结论、生产发布执行、Redis/S3、同一 `workflow_id` 内并行或删除 `main`。本项通过不自动批准下一项开工。完全收口只指治理记录和文档收口，不表示已在 GitHub 实际运行。
 
 条件：
 
 1. 验收标准先提交：`858704c`
 2. 实现后提交：`4929e59`
-3. 落库前 `HEAD` / `origin/master` 均为 `4929e59`，写沟通稿前工作区干净；沟通稿按约定不入库
+3. 结论首次落库前 `HEAD` / `origin/master` 均为 `4929e59`，写沟通稿前工作区干净；沟通稿按约定不入库
 4. `aefa1a8..858704c` 仅新增验收标准，运行时未变
 5. 默认测试：`109 passed, 5 skipped, 1 warning`，即原有 `103` 加 6 个新增契约测试
-6. 本结论落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.32-controlled-real-llm-ci`，旧 tag 不移动
+6. 结论首次落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.32-controlled-real-llm-ci`，指向 `a576127`，旧 tag 不移动
 7. 开工前基线 tag `mvp-0.3.31-implementation-order-production-release-authorization-close` / `aefa1a8` 是上一项收口基线，不是本项结论 tag
 8. 发布候选基线仍为 `mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
-9. README 仍写 `mvp-0.3.30-implementation-order-production-release-authorization` / `e292938`；补记前只能写技术收口完成，README 基线记录滞后
-10. 本地未实际触发 GitHub 受控 workflow；结论只能写配置与契约测试完成，未在 GitHub 实际运行
-11. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
+9. README 基线补记：`e673c04`，docs-only，运行时未变；README 已写当前阶段基线 `mvp-0.3.32-controlled-real-llm-ci` / `a576127`
+10. 结论首次落库时曾写“README 基线记录滞后”，该表述只记录补记前历史状态；README 补记后已改为“README 已补记，文档与基线一致”
+11. 本地未实际触发 GitHub 受控 workflow；结论只能写配置与契约测试完成，未在 GitHub 实际运行
+12. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
 
 本结论依据 DeepSeek 对正式评审材料的判定落库。实现侧不能直接与 DeepSeek 对话。沟通稿不入库。
 
@@ -29,6 +30,8 @@
 - 功能回滚点：`mvp-0.3.30-implementation-order-production-release-authorization` / `e292938`
 - 授权记录中的历史实施回滚点：`mvp-0.3.28-second-prohibition-lift-production-release-decision` / `98c17f8`，不单独作为本项回滚点
 - 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
+- 阶段基线 tag：`mvp-0.3.32-controlled-real-llm-ci` / `a576127`
+- README 补记提交：`e673c04`，docs-only，运行时未变
 - 旧 tag 不移动；不打新的 `real-hardening` tag
 - 本项未改状态机、消息信封、Agent Schema、审查 prompt、审查标准
 - 本项未实施 Redis/S3、同一 `workflow_id` 内并行、删除 `main`、生产级权限平台或生产监控平台
@@ -104,10 +107,9 @@
 - 风险已消除
 - 已经执行生产发布
 - 已经实施 Redis/S3、同一 workflow 内并行、删除 main、生产级权限平台或生产监控平台
-- 完全收口、文档与基线一致
 
 ## 后续边界
 
 本项通过后是否进入下一项，需另行判定。当前授权只覆盖受控真实集成进 CI；其他已解除项暂不实施。若按此前建议，下一项只能先做只读的“删除 `main` 实施授权记录”，不能直接删除 `main`。生产发布仍暂不执行。
 
-在本项正式结论落库、tag、README 与结论完全收口口径补记完成前，不得开工下一项，不得删除 `main`，不得执行生产发布。
+本项完全收口后，仍不得把配置完成写成已在 GitHub 实际运行。未另开下一项授权前，不得删除 `main`，不得执行生产发布。
