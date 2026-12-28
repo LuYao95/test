@@ -12,18 +12,23 @@ workflow：`.github/workflows/controlled-real-llm-integration.yml`
 | 项 | 结果 |
 |---|---|
 | 运行编号 | `controlled-real-llm-integration #1` |
+| run id | `52279118142` |
 | 触发方式 | 手动 `workflow_dispatch` |
 | 触发人 | `LuYao95` |
 | 分支 | `master` |
+| head_sha | `62e8323927054d44109f86fe8f65de35c4f940d0` |
 | 状态 | Success |
 | 总耗时 | 3 分 58 秒 |
 | 真实集成测试 | `4 passed in 209.06s` |
-| 上传工件 | `controlled-real-llm-summaries`，1.5 KB |
+| 上传工件 | `controlled-real-llm-summaries`，1534 bytes |
+| artifact id | `18044430914` |
+| artifact digest | `sha256:c832022c84d50b76b9a7aff115d69eb64d84d959059b63ced07aaf1397170df6` |
 | Artifacts 数量 | 1 |
 
 公开页面：
 
-- `https://github.com/LuYao95/test/actions/workflows/controlled-real-llm-integration.yml`
+- workflow 列表：`https://github.com/LuYao95/test/actions/workflows/controlled-real-llm-integration.yml`
+- 本次运行：`https://github.com/LuYao95/test/actions/runs/52279118142`
 
 ## 测试结果
 
@@ -54,10 +59,12 @@ workflow：`.github/workflows/controlled-real-llm-integration.yml`
 
 - 仅 1 个工件
 - 名称：`controlled-real-llm-summaries`
-- 大小：1.5 KB
+- artifact id：`18044430914`
+- 大小：1534 bytes
+- digest：`sha256:c832022c84d50b76b9a7aff115d69eb64d84d959059b63ced07aaf1397170df6`
 - 产生于 runtime
 
-workflow 只上传 `logs/controlled_ci/*.json`。本记录未下载并逐文件打开该摘要包，因此只能确认上传了指定工件，不能在本记录中复述摘要字段值。
+workflow 只上传 `logs/controlled_ci/*.json`。公开 API 可核对工件元数据；下载摘要包需要登录授权，本记录未逐文件打开摘要内容，因此不能复述摘要字段值。
 
 `.env`、API Key、`raw_output`、`llm_traces`、真实用户数据不入库。
 
