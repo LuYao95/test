@@ -1,0 +1,85 @@
+# 发布前人工风险接受与验收记录正式评审结论
+
+结论：发布前人工风险接受与验收记录本项收口完成。限定范围内有条件通过评审。
+
+> 发布前人工风险接受与验收记录已在“只读记录、不改运行时、不改审查标准、不新增外部依赖、当前 SQLite/本地 artifacts/InMemoryBus 不替换”的限定范围内有条件通过评审。该结论不包含功能改造、默认 CI、质量合格结论、生产发布批准、Redis/S3、同一 `workflow_id` 内并行或删除 `main`。本项通过不自动批准下一项开工。
+
+条件：
+
+1. 验收标准先提交：`6dcf5f8`
+2. 人工决定记录后提交：`da11db9`
+3. 落库前 `HEAD` / `origin/master` 均为 `da11db9`，写沟通稿前工作区干净；沟通稿按约定不入库
+4. 记录绑定 `6dcf5f8`；`6c46e6b..6dcf5f8` 仅新增验收标准，运行时未变
+5. 默认测试：`103 passed, 5 skipped, 1 warning`
+6. 本结论落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.22-pre-release-human-risk-acceptance`，旧 tag 不移动
+
+本结论依据 DeepSeek 对正式评审材料的判定落库。实现侧不能直接与 DeepSeek 对话。沟通稿不入库。
+
+## 评审依据
+
+- 完成标准与对照：`docs/pre-release-human-risk-acceptance-acceptance.md`，提交 `6dcf5f8`
+- 人工决定记录：`docs/pre-release-human-risk-acceptance.md`，提交 `da11db9`
+- 记录绑定提交：`6dcf5f8`
+- 默认测试：`103 passed, 5 skipped, 1 warning`
+- 回滚点：`mvp-0.3.21-real-llm-stability-risk-list-close` / `6c46e6b`
+- 功能回滚点：`mvp-0.3.20-real-llm-stability-risk-list` / `d5d5db2`
+- 旧 tag 不移动；不打新的 `real-hardening` tag
+- 本项未改运行时代码，未新增真实 LLM 调用
+
+## 人工决定口径
+
+本项记录人工对 R1–R9 已知限制的逐条决定：
+
+- 决定人：当前用户
+- 决定时间：2026-12-28
+- 决定方式：逐条明确选择接受或不接受
+- 非 `--auto-human` / `ScriptedHumanGateway` 代填
+- 9 条风险均被接受，作为发布前已知限制保留
+- 人工验收结论：接受当前已知限制，但不批准生产发布
+- 接受不等于风险消失，不构成质量合格、稳定验证或生产发布批准
+
+样本口径继续保留：
+
+- 核心 pass：3 次最终 `pass` + `approve`，但上次真实集成曾 `fail → resolve`
+- 宽文档负向：3 次均未误 pass；样本 2 的 `verdict=null`，不能写成 3 次都 fail
+- 澄清闭环：3 次均先 `blocked → 澄清`；样本 1、2 修订后 `pass` + `approve`；样本 3 三轮 fail 后 `resolve`
+- 漏检不可判定
+- `ScriptedHumanGateway` 仅测试用
+
+## 通过范围只覆盖
+
+- 只读记录人工风险接受决定
+- 发布前已知限制和人工验收结论
+- 不改运行时
+- 不改审查标准
+- 当前 SQLite / 本地 artifacts / `InMemoryBus` 不替换
+
+## 已知限制
+
+1. 风险接受不等于风险消失。
+2. 人工验收记录不等于生产发布批准。
+3. 真实模型输出不稳定。
+4. 漏检默认不可判定。
+5. 不默认进 CI。
+6. `--auto-human` / `ScriptedHumanGateway` 仅测试用，且未用于本次人工决定。
+
+## 不能写成
+
+- 风险已消除
+- 质量合格
+- 真实 LLM 多路径已稳定验证
+- 以后不会误 pass
+- 可以发布为生产质量结论
+- 默认 CI 已覆盖真实闭环
+
+## 继续禁止
+
+- Redis/S3 / 存储替换
+- 同一 `workflow_id` 内并行
+- 删除 `main`
+- 默认把真实集成进 CI
+- 生产级多租户权限平台
+- 生产监控平台
+- 把当前结果外推为质量合格、稳定验证、生产发布批准、全并发安全或存储替换已完成
+
+本项通过后是否进入下一项，需另行判定。
