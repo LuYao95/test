@@ -82,7 +82,7 @@ python -m orchestrator.human_api list
 pytest tests/ -v
 ```
 
-默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。真实闭环覆盖澄清、核心 pass 和宽文档路径，说明见 `docs/real-llm-integration.md`。需要真实凭据时：
+默认不跑真实 API。集成测试带 `@pytest.mark.integration`，只有设置 `MAS_RUN_INTEGRATION=1` 才会执行。真实闭环覆盖澄清、核心 pass 和宽文档路径，说明见 `docs/real-llm-integration.md`。受控 CI 只允许手动或定时触发，不默认每次 PR 跑，说明见 `docs/controlled-real-llm-ci.md`。需要真实凭据时：
 
 ```bash
 set MAS_RUN_INTEGRATION=1

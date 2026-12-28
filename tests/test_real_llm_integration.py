@@ -48,6 +48,9 @@ def _run_real_workflow(
         artifacts_root=workspace["artifacts"],
     )
     write_integration_summary(workspace["root"] / f"{workflow_id}-summary.json", summary)
+    summary_dir = os.environ.get("MAS_CI_SUMMARY_DIR")
+    if summary_dir:
+        write_integration_summary(Path(summary_dir) / f"{workflow_id}-summary.json", summary)
     secret = os.environ.get("MAS_LLM_API_KEY") or ""
     assert_summary_sanitized(summary, secret=secret)
     return result, summary

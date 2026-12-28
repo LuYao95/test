@@ -1,0 +1,51 @@
+name: controlled-real-llm-integration
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  controlled-real-llm:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run controlled real LLM integration tests
+        env:
+          MAS_RUN_INTEGRATION: "1"
+          MAS_LLM_PROVIDER: openai_compatible
+          MAS_LLM_BASE_URL: ${{ secrets.MAS_LLM_BASE_URL }}
+          MAS_LLM_API_KEY: ${{ secrets.MAS_LLM_API_KEY }}
+          MAS_LLM_MODEL_REQUIREMENT_REVIEWER: ${{ secrets.MAS_LLM_MODEL_REQUIREMENT_REVIEWER }}
+          MAS_LLM_MODEL_TEST_CASE_WRITER: ${{ secrets.MAS_LLM_MODEL_TEST_CASE_WRITER }}
+          MAS_LLM_MODEL_TEST_CASE_REVIEWER: ${{ secrets.MAS_LLM_MODEL_TEST_CASE_REVIEWER }}
+          MAS_LLM_TIMEOUT_SECONDS: "600"
+          MAS_LLM_MAX_RETRIES: "1"
+          MAS_LLM_TEMPERATURE: "0"
+          MAS_LLM_TRACE_RAW_OUTPUT: "false"
+          MAS_CI_SUMMARY_DIR: logs/controlled_ci
+        run: python -m pytest tests/test_real_llm_integration.py -v -rs
+
+      - name: Upload sanitized summaries only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controlled-real-llm-summaries
+          path: logs/controlled_ci/*.json
+          if-no-files-found: ignore
+          retention-days: 7

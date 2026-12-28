@@ -39,4 +39,4 @@ pytest tests/test_real_llm_integration.py -v
 2. 核心文档路径本次真实运行最终 `verdict=fail` 后人工 `resolve`，只验证了升级闭环，未验证稳定 pass。
 3. 宽文档路径允许 fail 后修订或升级。
 4. 漏检默认不可判定。
-5. 本项不默认进 CI，也不是生产监控。
+5. 本项不默认进入每次 PR 的 CI，也不是生产监控。受控手动或定时真实集成见 `docs/controlled-real-llm-ci.md`。
