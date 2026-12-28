@@ -1,0 +1,113 @@
+# 受控真实集成进 CI 正式评审结论
+
+结论：受控真实集成进 CI 技术收口完成。限定范围内有条件通过评审。配置与契约测试完成，未在 GitHub 实际运行。README 基线记录滞后。
+
+> 受控真实集成进 CI，在“仅手动或定时触发、不默认每次 PR、只跑三条路径、失败只告警、密钥不入库、默认 pytest 仍跳过真实集成、不改状态机/Schema/审查标准”的限定范围内有条件通过评审。该结论不包含质量合格结论、生产发布执行、Redis/S3、同一 `workflow_id` 内并行或删除 `main`。本项通过不自动批准下一项开工。
+
+条件：
+
+1. 验收标准先提交：`858704c`
+2. 实现后提交：`4929e59`
+3. 落库前 `HEAD` / `origin/master` 均为 `4929e59`，写沟通稿前工作区干净；沟通稿按约定不入库
+4. `aefa1a8..858704c` 仅新增验收标准，运行时未变
+5. 默认测试：`109 passed, 5 skipped, 1 warning`，即原有 `103` 加 6 个新增契约测试
+6. 本结论落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.32-controlled-real-llm-ci`，旧 tag 不移动
+7. 开工前基线 tag `mvp-0.3.31-implementation-order-production-release-authorization-close` / `aefa1a8` 是上一项收口基线，不是本项结论 tag
+8. 发布候选基线仍为 `mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
+9. README 仍写 `mvp-0.3.30-implementation-order-production-release-authorization` / `e292938`；补记前只能写技术收口完成，README 基线记录滞后
+10. 本地未实际触发 GitHub 受控 workflow；结论只能写配置与契约测试完成，未在 GitHub 实际运行
+11. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
+
+本结论依据 DeepSeek 对正式评审材料的判定落库。实现侧不能直接与 DeepSeek 对话。沟通稿不入库。
+
+## 评审依据
+
+- 完成标准与对照：`docs/controlled-real-llm-ci-acceptance.md`，提交 `858704c`
+- 实现提交：`4929e59`
+- 默认测试：`109 passed, 5 skipped, 1 warning`
+- 回滚点：`mvp-0.3.31-implementation-order-production-release-authorization-close` / `aefa1a8`
+- 功能回滚点：`mvp-0.3.30-implementation-order-production-release-authorization` / `e292938`
+- 授权记录中的历史实施回滚点：`mvp-0.3.28-second-prohibition-lift-production-release-decision` / `98c17f8`，不单独作为本项回滚点
+- 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
+- 旧 tag 不移动；不打新的 `real-hardening` tag
+- 本项未改状态机、消息信封、Agent Schema、审查 prompt、审查标准
+- 本项未实施 Redis/S3、同一 `workflow_id` 内并行、删除 `main`、生产级权限平台或生产监控平台
+- 本项未执行生产发布
+
+## 实现口径
+
+本次实现完成：
+
+- workflow 配置：`.github/workflows/controlled-real-llm-integration.yml`
+- 说明文档：`docs/controlled-real-llm-ci.md`
+- 契约测试：`tests/test_controlled_real_llm_ci.py`，共 6 个
+- 真实集成测试在设置 `MAS_CI_SUMMARY_DIR` 时额外写出脱敏摘要
+
+实现范围：
+
+- 触发仅 `workflow_dispatch` 和 schedule `0 18 * * *`
+- 不含 `pull_request`、`push`、`pull_request_target`
+- `permissions: contents: read`
+- `continue-on-error: true`，失败只告警，不阻塞合并
+- 只跑 `tests/test_real_llm_integration.py`
+- 密钥来自 GitHub Secrets
+- `MAS_LLM_TRACE_RAW_OUTPUT=false`
+- 只上传 `logs/controlled_ci/*.json`
+- 默认 `pytest` 仍跳过真实集成
+
+有条件通过条件：
+
+- 配置 `MAS_LLM_*` Secrets 后，至少手动 `workflow_dispatch` 触发一次
+- 确认 workflow 可运行、失败只告警、只上传脱敏摘要
+- 不出现 `raw_output`、`llm_traces`、Secrets
+- 默认 `pytest` 仍跳过真实集成
+- 若未实际触发，只能写“配置与契约测试完成，未在 GitHub 实际运行”
+- 不得写“默认 CI 已覆盖真实闭环”或“真实 LLM 已稳定验证”
+
+当前实际状态：
+
+- 默认运行：Mock
+- 真实 LLM：仅显式 `--real-llm` 或 `MAS_RUN_INTEGRATION=1`，或受控 workflow 显式触发
+- 默认本地 `pytest` 仍不跑真实集成
+- 受控 workflow 已配置，但尚未在 GitHub 实际运行
+- `main`：仍保留，未删除
+- 存储：仍为 SQLite / 本地 artifacts / `InMemoryBus`
+- 生产发布：批准保留，但暂不执行
+
+## 通过范围只覆盖
+
+- 受控真实集成 CI 配置、文档和契约测试
+- 仅手动或定时触发
+- 不默认每次 PR
+- 失败只告警
+- 密钥不入库
+- 默认 `pytest` 仍跳过真实集成
+- 不改状态机、Schema、审查标准
+
+## 已知限制
+
+1. 真实模型输出不稳定，单次结果不能外推为长期稳定。
+2. 核心 pass 路径不强制 `verdict=pass`。
+3. 宽文档路径允许 fail 后修订或升级。
+4. 漏检默认不可判定。
+5. `--auto-human` / `ScriptedHumanGateway` 仅测试用。
+6. 失败只告警，不代表合并门禁已覆盖真实闭环。
+7. 本地未实际触发 GitHub 受控 workflow。
+8. 生产发布批准保留，但暂不执行。
+
+## 不能写成
+
+- 默认 CI 已覆盖真实闭环
+- 真实集成已进入每次 PR 的 CI
+- 真实 LLM 已稳定验证
+- 质量合格
+- 风险已消除
+- 已经执行生产发布
+- 已经实施 Redis/S3、同一 workflow 内并行、删除 main、生产级权限平台或生产监控平台
+- 完全收口、文档与基线一致
+
+## 后续边界
+
+本项通过后是否进入下一项，需另行判定。当前授权只覆盖受控真实集成进 CI；其他已解除项暂不实施。若按此前建议，下一项只能先做只读的“删除 `main` 实施授权记录”，不能直接删除 `main`。生产发布仍暂不执行。
+
+在本项正式结论落库、tag、README 与结论完全收口口径补记完成前，不得开工下一项，不得删除 `main`，不得执行生产发布。
