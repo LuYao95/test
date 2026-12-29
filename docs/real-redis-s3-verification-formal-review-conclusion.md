@@ -1,8 +1,8 @@
 # 真实 Redis / 真实 S3 前置验证正式评审结论
 
-结论：同一 `workflow_id` 内并行实施项的真实 Redis / 真实 S3 前置，按限定范围关闭。本机回环验证已跑通，脱敏记录已落库。同一 `workflow_id` 仍串行。尚未改运行时。
+结论：同一 `workflow_id` 内并行实施项的真实 Redis / 真实 S3 前置本项完全收口。限定范围内关闭。README 已补记，文档与基线一致。同一 `workflow_id` 仍串行。尚未改运行时。
 
-> 同一 `workflow_id` 内并行实施项的真实 Redis / 真实 S3 前置，在“本机真实 Redis 与本机 S3 兼容服务集成测试已跑通、脱敏记录已落库、不改运行时、不实施同一 `workflow_id` 内并行”的限定范围内关闭。该结论只覆盖本机回环验证，不包含生产 Redis / 生产 S3 已验证，不包含官方 MinIO / AWS S3 已验证，不包含并发安全已具备，也不表示已经实施同一 `workflow_id` 内并行。默认运行时仍是 SQLite / 本地 artifacts / `InMemoryBus`。本结论不自动批准直接改运行时；实施项仍须单独实施、单独评审、单独收口。
+> 同一 `workflow_id` 内并行实施项的真实 Redis / 真实 S3 前置，本项完全收口：在“本机真实 Redis 与本机 S3 兼容服务集成测试已跑通、脱敏记录已落库、不改运行时、不实施同一 `workflow_id` 内并行”的限定范围内关闭。该结论只覆盖本机回环验证，不包含生产 Redis / 生产 S3 已验证，不包含官方 MinIO / AWS S3 已验证，不包含并发安全已具备，也不表示已经实施同一 `workflow_id` 内并行。默认运行时仍是 SQLite / 本地 artifacts / `InMemoryBus`。完全收口只指治理记录和文档收口，不表示生产 Redis / 生产 S3 已验证，也不表示并发安全已具备。本结论不自动批准直接改运行时；实施项仍须单独实施、单独评审、单独收口。
 
 条件：
 
@@ -13,11 +13,14 @@
 5. 默认测试：`125 passed, 7 skipped, 1 warning`
 6. 真实 Redis 测试：`1 passed, 1 warning`；真实 S3 测试：`1 passed, 2 warnings`
 7. 真实 Redis / 真实 S3 测试仍通过显式开关手动运行，不默认进 CI
-8. 开工前基线 tag `mvp-0.3.47-same-workflow-parallel-authorization-close` / `8fe0e91` 是实施项开工基线
-9. 发布候选基线仍为 `mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
-10. 验收标准写的是“真实 Redis / 真实 S3”，未要求必须是 AWS S3 或官方 MinIO。人类已确认接受本机 Silo 作为 S3 兼容服务验证
-11. 本机回环验证关闭的是“未实际运行真实 Redis / 真实 S3”这一事实前置，不是生产验证，也不是并发安全结论
-12. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
+8. 结论首次落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.48-real-redis-s3-verification`，指向 `9d5aeb1`，旧 tag 不移动
+9. 开工前基线 tag `mvp-0.3.47-same-workflow-parallel-authorization-close` / `8fe0e91` 是实施项开工基线，不是本项结论 tag
+10. 发布候选基线仍为 `mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
+11. README 基线补记：`81dd2fb`，docs-only，运行时未变；README 已写当前阶段基线 `mvp-0.3.48-real-redis-s3-verification` / `9d5aeb1`
+12. 结论首次落库时尚未补记 README 与完全收口口径；该表述只记录补记前历史状态。README 补记后已改为“README 已补记，文档与基线一致”
+13. 验收标准写的是“真实 Redis / 真实 S3”，未要求必须是 AWS S3 或官方 MinIO。人类已确认接受本机 Silo 作为 S3 兼容服务验证
+14. 本机回环验证关闭的是“未实际运行真实 Redis / 真实 S3”这一事实前置，不是生产验证，也不是并发安全结论
+15. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
 
 本结论依据 DeepSeek 对正式评审材料的判定落库。实现侧不能直接与 DeepSeek 对话。沟通稿不入库。
 
@@ -30,6 +33,9 @@
 - 回滚点：`mvp-0.3.47-same-workflow-parallel-authorization-close` / `8fe0e91`
 - 功能回滚点：`mvp-0.3.46-same-workflow-parallel-authorization` / `3ef6151`
 - 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
+- 阶段基线 tag：`mvp-0.3.48-real-redis-s3-verification` / `9d5aeb1`
+- README 补记提交：`81dd2fb`，docs-only，运行时未变
+- 旧 tag 不移动；不打新的 `real-hardening` tag
 - 本结论落库前未改运行时，未实施同一 `workflow_id` 内并行，未执行生产发布
 
 ## 人工确认
