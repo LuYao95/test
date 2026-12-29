@@ -1,8 +1,8 @@
 # 受控真实集成进 CI 正式评审结论
 
-结论：受控真实集成进 CI 本项完全收口。限定范围内有条件通过评审。README 已补记，文档与基线一致。已完成一次手动 `workflow_dispatch` 受控真实集成运行，结果成功。摘要工件内容核验已完成，“摘要包未逐文件打开”这一事实限制已关闭。
+结论：受控真实集成进 CI 本项完全收口。限定范围内有条件通过评审。README 已补记，文档口径与当前运行时基线一致。已完成一次手动 `workflow_dispatch` 受控真实集成运行，结果成功。摘要工件内容核验已完成，“摘要包未逐文件打开”这一事实限制已关闭。正式结论与运行证据的口径补记已完成。
 
-> 受控真实集成进 CI，本项完全收口：在“仅手动或定时触发、不默认每次 PR、只跑三条路径、失败只告警、密钥不入库、默认 pytest 仍跳过真实集成、不改状态机/Schema/审查标准”的限定范围内有条件通过评审。该结论不包含质量合格结论、生产发布执行、Redis/S3、同一 `workflow_id` 内并行或删除 `main`。本项通过不自动批准下一项开工。已完成一次手动触发，结果成功；该结果仅证明本次受控手动运行通过，不代表默认 CI 已覆盖真实闭环，也不代表真实 LLM 已稳定验证或质量合格。
+> 受控真实集成进 CI，本项完全收口：在“仅手动或定时触发、不默认每次 PR、只跑三条路径、失败只告警、密钥不入库、默认 pytest 仍跳过真实集成、不改状态机/Schema/审查标准”的限定范围内有条件通过评审。该结论不包含质量合格结论、生产发布执行、Redis/S3、同一 `workflow_id` 内并行或删除 `main`。本项通过不自动批准下一项开工。已完成一次手动触发，结果成功；该结果仅证明本次受控手动运行通过，不代表默认 CI 已覆盖真实闭环，也不代表真实 LLM 已稳定验证或质量合格。关闭的只是“摘要包未逐文件打开”这一事实限制，不是质量结论。
 
 条件：
 
@@ -21,8 +21,11 @@
 13. 运行证据提交：`668d7f6`，docs-only，运行时未变
 14. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
 15. 摘要工件内容核验提交：`b96c57a`，docs-only，运行时未变
-16. DeepSeek 判定事实核验已完成、该限制可关闭；补记前正式结论仍保留旧限制表述，本次补记引用 `b96c57a` 和核验结论
+16. DeepSeek 判定事实核验已完成、该限制可关闭；补记前正式结论仍保留旧限制表述，`57adbe5` 补记引用 `b96c57a` 和核验结论
 17. 关闭的只是“摘要包未逐文件打开”这一事实限制，不是质量结论
+18. 正式结论与运行证据口径补记：`57adbe5`，docs-only，已 push，运行时未变
+19. DeepSeek 判定正式结论口径已同步，该事实限制可写成已关闭、文档与基线一致
+20. 阶段基线 tag 仍为 `mvp-0.3.32-controlled-real-llm-ci` / `a576127`；`57adbe5` 为 docs-only 领先；旧 tag 未移动；未打新 `real-hardening` tag
 
 本结论依据 DeepSeek 对正式评审材料的判定落库。实现侧不能直接与 DeepSeek 对话。沟通稿不入库。
 
@@ -43,6 +46,7 @@
 - 本项未执行生产发布
 - 运行证据：`docs/controlled-real-llm-ci-run-evidence.md`，提交 `668d7f6`
 - 摘要工件内容核验：`docs/controlled-real-llm-ci-artifact-verification.md`，提交 `b96c57a`
+- 正式结论与运行证据口径补记：`57adbe5`，docs-only，运行时未变
 - 本次运行：`https://github.com/LuYao95/test/actions/runs/52279118142`
 
 ## 实现口径
@@ -75,7 +79,7 @@
 - 工件：`controlled-real-llm-summaries`，artifact id `18044430914`
 - 摘要包已逐文件核验：zip SHA256 与 GitHub digest 一致，解压仅 3 个脱敏 JSON，未出现 `raw_output`、`llm_traces`、`MAS_LLM_API_KEY`、`api_key`、`sk-`、`Bearer`
 - 核验文档：`docs/controlled-real-llm-ci-artifact-verification.md`，提交 `b96c57a`
-- 本次样本只记录本次运行：澄清闭环 `pass` + `approve`；核心 pass 路径 `fail → resolve`，`revision_attempt=3`；宽文档路径 `fail → resolve`；漏检 `determinable=false`、`value=null`
+- 本次样本只记录本次运行：澄清闭环 `pass` + `approve`，`revision_attempt=2`；核心 pass 路径 `fail → resolve`，`revision_attempt=3`；宽文档路径 `fail → resolve`，`revision_attempt=3`；漏检 `determinable=false`、`value=null`
 - 该结果仅证明本次受控手动运行通过
 - 不得写“默认 CI 已覆盖真实闭环”或“真实 LLM 已稳定验证”
 - 不得写“核心 pass 路径已稳定 pass”
@@ -128,4 +132,4 @@
 
 本项通过后是否进入下一项，需另行判定。当前授权只覆盖受控真实集成进 CI；其他已解除项暂不实施。若按此前建议，下一项只能先做只读的“删除 `main` 实施授权记录”，不能直接删除 `main`。生产发布仍暂不执行。
 
-本项完全收口后，仍不得把一次手动运行成功写成默认 CI 已覆盖真实闭环或真实 LLM 已稳定验证。未另开下一项授权前，不得删除 `main`，不得执行生产发布。
+本项完全收口后，仍不得把一次手动运行成功写成默认 CI 已覆盖真实闭环或真实 LLM 已稳定验证，也不得把核心 pass 路径本次 `fail → resolve` 写成稳定 pass。未另开下一项授权前，不得删除 `main`，不得执行生产发布。若申请下一项，只能先做只读的下一项授权记录；记录收口后才能另开实施项。
