@@ -6,7 +6,7 @@
 
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
-- GitHub 默认分支是 `master`。`main` 仍保留为历史分支，不要把它当作当前代码入口。
+- GitHub 默认分支是 `master`。远程 `main` 已删除；如需恢复，用删除前 commit `cb447e967e7e187c39bbc1a6b0aec799a9f7c4f2` 重建。不要把 `main` 当作当前代码入口。
 - 当前阶段基线 tag：`mvp-0.3.34-delete-main-authorization`，指向 `0727928`
 - 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
 - 本项回滚点：`mvp-0.3.33-controlled-real-llm-ci-close` / `3c9a370`
