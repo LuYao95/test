@@ -32,7 +32,7 @@
 python -m pip install -r requirements.txt
 ```
 
-真实 LLM 需要配置。可复制 `config/llm.env.example` 为项目根目录 `.env`，程序启动时会自动读取。不要把 API Key 写进仓库或日志。工件存储默认仍是本地 `artifacts/`；只有显式 `MAS_ARTIFACT_STORE=s3` 才启用 S3，说明见 `docs/s3-artifact-store.md`。
+真实 LLM 需要配置。可复制 `config/llm.env.example` 为项目根目录 `.env`，程序启动时会自动读取。不要把 API Key 写进仓库或日志。工件存储默认仍是本地 `artifacts/`；只有显式 `MAS_ARTIFACT_STORE=s3` 才启用 S3，说明见 `docs/s3-artifact-store.md`。幂等/超时存储默认仍是 SQLite；只有显式 `MAS_RUNTIME_STORE=redis` 才启用 Redis，说明见 `docs/redis-idempotency-timeout-store.md`。
 
 ## 运行
 

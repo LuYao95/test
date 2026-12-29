@@ -5,6 +5,7 @@ orchestrator:
   timeout_retries: 1
   schema_validation: strict
   idempotency_store: sqlite
+  runtime_store: sqlite
   artifact_store: local
   audit_log: append_only
   mock_default: true

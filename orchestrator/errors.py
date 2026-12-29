@@ -6,6 +6,14 @@ class ArtifactStoreConfigError(ArtifactStoreError):
     """Raised when S3 artifact store is enabled but required config is missing."""
 
 
+class RuntimeStoreError(RuntimeError):
+    """Raised when the idempotency/timeout store cannot complete an operation."""
+
+
+class RuntimeStoreConfigError(RuntimeStoreError):
+    """Raised when Redis runtime store is enabled but required config is missing."""
+
+
 class WorkflowExistsError(ValueError):
     def __init__(self, workflow_id: str) -> None:
         self.workflow_id = workflow_id

@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import os
 import sqlite3
 import time
 from pathlib import Path
+from typing import Any
 
+from orchestrator.errors import RuntimeStoreConfigError
 from orchestrator.paths import LOGS_DIR
 
 LEGACY_WORKFLOW_ID = "legacy"
@@ -118,3 +121,14 @@ class IdempotencyStore:
                 """,
                 (workflow_id, message_id),
             )
+
+
+def create_idempotency_store(path: Path | None = None) -> Any:
+    backend = (os.environ.get("MAS_RUNTIME_STORE") or "sqlite").strip().lower() or "sqlite"
+    if path is not None or backend == "sqlite":
+        return IdempotencyStore(path)
+    if backend == "redis":
+        from orchestrator.redis_store import RedisIdempotencyStore
+
+        return RedisIdempotencyStore()
+    raise RuntimeStoreConfigError(f"unsupported MAS_RUNTIME_STORE: {backend}")

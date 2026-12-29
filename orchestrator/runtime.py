@@ -13,14 +13,14 @@ from orchestrator.artifacts import create_artifact_store
 from orchestrator.audit import AuditLog
 from orchestrator.bus import InMemoryBus
 from orchestrator.human import HumanGateway
-from orchestrator.idempotency import IdempotencyStore
+from orchestrator.idempotency import create_idempotency_store
 import os
 import time
 
 from orchestrator.mock_agents import MockAgents
 from orchestrator.paths import CONFIG_DIR
 from orchestrator.real_agents import RealAgents
-from orchestrator.timeout import TimeoutScheduler
+from orchestrator.timeout import create_timeout_scheduler
 from orchestrator.validator import SchemaValidator
 
 
@@ -45,22 +45,22 @@ class Runtime:
     artifacts: Any = field(init=False)
     audit: AuditLog = field(init=False)
     bus: InMemoryBus = field(default_factory=InMemoryBus)
-    idempotency: IdempotencyStore = field(init=False)
+    idempotency: Any = field(init=False)
     agents: Any = field(init=False)
     gateway: Optional[LLMGateway] = field(init=False, default=None)
-    timeout: TimeoutScheduler = field(init=False)
+    timeout: Any = field(init=False)
     config: dict[str, Any] = field(default_factory=load_config)
 
     def __post_init__(self) -> None:
         self.artifacts = create_artifact_store(self.artifacts_root)
         self.audit = AuditLog(self.audit_path)
-        self.idempotency = IdempotencyStore(self.idempotency_path)
+        self.idempotency = create_idempotency_store(self.idempotency_path)
         timeout_path = self.timeout_path
         if timeout_path is None and self.idempotency_path is not None:
             timeout_path = Path(self.idempotency_path).with_name("timeouts.sqlite")
         elif timeout_path is None and self.audit_path is not None:
             timeout_path = Path(self.audit_path).with_name("timeouts.sqlite")
-        self.timeout = TimeoutScheduler(
+        self.timeout = create_timeout_scheduler(
             float(self.config.get("state_timeout_seconds", 600)),
             path=timeout_path,
         )

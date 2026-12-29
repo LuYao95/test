@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -7,7 +8,7 @@ from concurrent.futures import TimeoutError as FuturesTimeout
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-from orchestrator.errors import AgentTimeout
+from orchestrator.errors import AgentTimeout, RuntimeStoreConfigError
 from orchestrator.paths import LOGS_DIR
 
 SQLITE_TIMEOUT_SECONDS = 30
@@ -151,3 +152,14 @@ class TimeoutScheduler:
 
 def default_timeout_path() -> Path:
     return LOGS_DIR / "timeouts.sqlite"
+
+
+def create_timeout_scheduler(timeout_seconds: float, path: Path | None = None) -> Any:
+    backend = (os.environ.get("MAS_RUNTIME_STORE") or "sqlite").strip().lower() or "sqlite"
+    if path is not None or backend == "sqlite":
+        return TimeoutScheduler(timeout_seconds, path=path)
+    if backend == "redis":
+        from orchestrator.redis_store import RedisTimeoutScheduler
+
+        return RedisTimeoutScheduler(timeout_seconds)
+    raise RuntimeStoreConfigError(f"unsupported MAS_RUNTIME_STORE: {backend}")
