@@ -1,21 +1,22 @@
 # S3 工件存储实施授权记录正式评审结论
 
-结论：S3 工件存储实施授权记录技术收口完成。限定范围内有条件通过评审。README 基线记录滞后。存储仍未替换。
+结论：S3 工件存储实施授权记录本项完全收口。限定范围内有条件通过评审。README 已补记，文档与基线一致。存储仍未替换。
 
-> S3 工件存储实施授权记录，在“只读记录、不改运行时、不改审查标准、不新增外部依赖、当前 SQLite/本地 artifacts/InMemoryBus 不替换”的限定范围内有条件通过评审。该结论不包含实施 S3 工件存储、功能改造、CI 改造、质量合格结论、生产发布执行、Redis 存储、同一 `workflow_id` 内并行或生产级权限/监控。本项通过不自动批准下一项开工。授权实施 S3 工件存储不等于已经实施。
+> S3 工件存储实施授权记录，本项完全收口：在“只读记录、不改运行时、不改审查标准、不新增外部依赖、当前 SQLite/本地 artifacts/InMemoryBus 不替换”的限定范围内有条件通过评审。该结论不包含实施 S3 工件存储、功能改造、CI 改造、质量合格结论、生产发布执行、Redis 存储、同一 `workflow_id` 内并行或生产级权限/监控。本项通过不自动批准下一项开工。授权实施 S3 工件存储不等于已经实施。完全收口只指治理记录和文档收口，不表示已经替换存储。
 
 条件：
 
 1. 验收标准先提交：`77a5a7e`
 2. 人工授权记录后提交：`47831c6`
-3. 落库前 `HEAD` / `origin/master` 均为 `47831c6`，写沟通稿前工作区干净；沟通稿按约定不入库
+3. 结论首次落库前 `HEAD` / `origin/master` 均为 `47831c6`，写沟通稿前工作区干净；沟通稿按约定不入库
 4. 记录绑定 `77a5a7e`；`327eb44..77a5a7e` 仅新增验收标准，运行时未变
 5. 默认测试：`109 passed, 5 skipped, 1 warning`
-6. 本结论落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.38-s3-artifact-store-authorization`，旧 tag 不移动
+6. 结论首次落库后打非 `real-hardening` 阶段基线 tag `mvp-0.3.38-s3-artifact-store-authorization`，指向 `2271ff4`，旧 tag 不移动
 7. 开工前基线 tag `mvp-0.3.37-delete-main-close` / `327eb44` 是上一项收口基线，不是本项结论 tag
 8. 发布候选基线仍为 `mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
-9. README 仍写 `mvp-0.3.36-delete-main` / `435bb39`；补记前只能写技术收口完成，README 基线记录滞后
-10. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
+9. README 基线补记：`4e05338`，docs-only，运行时未变；README 已写当前阶段基线 `mvp-0.3.38-s3-artifact-store-authorization` / `2271ff4`
+10. 结论首次落库时曾写“README 基线记录滞后”，该表述只记录补记前历史状态；README 补记后已改为“README 已补记，文档与基线一致”
+11. `1e5bee4` 仍为一次性历史沟通稿存档例外；此后沟通稿不再入库
 
 本结论依据 DeepSeek 对正式评审材料的判定落库。实现侧不能直接与 DeepSeek 对话。沟通稿不入库。
 
@@ -28,6 +29,8 @@
 - 回滚点：`mvp-0.3.37-delete-main-close` / `327eb44`
 - 功能回滚点：`mvp-0.3.36-delete-main` / `435bb39`
 - 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
+- 阶段基线 tag：`mvp-0.3.38-s3-artifact-store-authorization` / `2271ff4`
+- README 补记提交：`4e05338`，docs-only，运行时未变
 - 旧 tag 不移动；不打新的 `real-hardening` tag
 - 本项未改运行时代码，未新增真实 LLM 调用
 - 本项未改 CI，未替换存储，未改状态机/Schema/审查标准，未执行生产发布
@@ -67,7 +70,7 @@
 
 - 仓库：`https://github.com/LuYao95/test`
 - 分支：`master`
-- 当前阶段基线：`mvp-0.3.36-delete-main` / `435bb39`
+- 当前阶段基线：`mvp-0.3.38-s3-artifact-store-authorization` / `2271ff4`
 - 本项开工基线：`mvp-0.3.37-delete-main-close` / `327eb44`
 - 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
 - 本项回滚点：`mvp-0.3.37-delete-main-close` / `327eb44`
@@ -117,10 +120,9 @@
 - 默认 CI 已覆盖真实闭环
 - 真实 LLM 已稳定验证
 - 核心 pass 路径已稳定 pass
-- 完全收口、文档与基线一致
 
 ## 后续边界
 
 本项通过后是否进入下一项，需另行判定。若申请，下一项只能是“S3 工件存储”实施项。该实施项必须先提交验收标准，再实施，再单独评审。生产发布执行仍需另行单独授权，不能随该实施项执行。
 
-在本项正式结论落库、tag、README 与结论完全收口口径补记完成前，不得开工 S3 工件存储实施项，不得替换存储，不得实施任何其他被解除项，不得执行生产发布。
+本项完全收口后，仍不得把授权写成已经实施 S3 工件存储。未另开实施项前，不得替换存储，不得实施任何其他被解除项，不得执行生产发布。若申请下一项，只能是“S3 工件存储”实施项；该实施项必须先提交验收标准，再实施，再单独评审。
