@@ -1,3 +1,11 @@
+class ArtifactStoreError(RuntimeError):
+    """Raised when the artifact store cannot complete a read or write."""
+
+
+class ArtifactStoreConfigError(ArtifactStoreError):
+    """Raised when S3 artifact store is enabled but required config is missing."""
+
+
 class WorkflowExistsError(ValueError):
     def __init__(self, workflow_id: str) -> None:
         self.workflow_id = workflow_id

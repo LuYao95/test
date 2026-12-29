@@ -10,7 +10,6 @@ import httpx
 
 from llm.config import LLMConfig
 from llm.errors import AgentOutputInvalid
-from orchestrator.artifacts import ArtifactStore
 from orchestrator.audit import AuditLog
 from orchestrator.validator import SchemaValidationError, SchemaValidator
 
@@ -129,7 +128,7 @@ class LLMGateway:
         client: ChatClient,
         config: LLMConfig,
         validator: SchemaValidator,
-        artifacts: ArtifactStore,
+        artifacts: Any,
         audit: AuditLog,
     ) -> None:
         self.client = client

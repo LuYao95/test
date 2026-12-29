@@ -9,7 +9,7 @@ import yaml
 
 from llm.config import LLMConfig, load_llm_config
 from llm.gateway import ChatClient, LLMGateway, OpenAICompatibleClient
-from orchestrator.artifacts import ArtifactStore
+from orchestrator.artifacts import create_artifact_store
 from orchestrator.audit import AuditLog
 from orchestrator.bus import InMemoryBus
 from orchestrator.human import HumanGateway
@@ -42,7 +42,7 @@ class Runtime:
     llm_client: Optional[ChatClient] = None
     llm_config: Optional[LLMConfig] = None
     validator: SchemaValidator = field(default_factory=SchemaValidator)
-    artifacts: ArtifactStore = field(init=False)
+    artifacts: Any = field(init=False)
     audit: AuditLog = field(init=False)
     bus: InMemoryBus = field(default_factory=InMemoryBus)
     idempotency: IdempotencyStore = field(init=False)
@@ -52,7 +52,7 @@ class Runtime:
     config: dict[str, Any] = field(default_factory=load_config)
 
     def __post_init__(self) -> None:
-        self.artifacts = ArtifactStore(self.artifacts_root)
+        self.artifacts = create_artifact_store(self.artifacts_root)
         self.audit = AuditLog(self.audit_path)
         self.idempotency = IdempotencyStore(self.idempotency_path)
         timeout_path = self.timeout_path

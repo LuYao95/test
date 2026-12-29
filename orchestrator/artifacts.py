@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
-from orchestrator.errors import WorkflowExistsError
+from orchestrator.errors import ArtifactStoreConfigError, WorkflowExistsError
 from orchestrator.paths import ARTIFACTS_DIR
 
 
@@ -66,3 +67,14 @@ class ArtifactStore:
         if self.root.resolve() not in path.parents and path != self.root.resolve():
             raise ValueError(f"artifact ref escapes store: {ref}")
         return path
+
+
+def create_artifact_store(root: Path | None = None) -> Any:
+    backend = (os.environ.get("MAS_ARTIFACT_STORE") or "local").strip().lower() or "local"
+    if root is not None or backend == "local":
+        return ArtifactStore(root)
+    if backend == "s3":
+        from orchestrator.s3_artifacts import S3ArtifactStore
+
+        return S3ArtifactStore()
+    raise ArtifactStoreConfigError(f"unsupported MAS_ARTIFACT_STORE: {backend}")

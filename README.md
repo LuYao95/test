@@ -32,7 +32,7 @@
 python -m pip install -r requirements.txt
 ```
 
-真实 LLM 需要配置。可复制 `config/llm.env.example` 为项目根目录 `.env`，程序启动时会自动读取。不要把 API Key 写进仓库或日志。
+真实 LLM 需要配置。可复制 `config/llm.env.example` 为项目根目录 `.env`，程序启动时会自动读取。不要把 API Key 写进仓库或日志。工件存储默认仍是本地 `artifacts/`；只有显式 `MAS_ARTIFACT_STORE=s3` 才启用 S3，说明见 `docs/s3-artifact-store.md`。
 
 ## 运行
 
@@ -99,6 +99,6 @@ Mock 主路径：`blocked → 澄清 → 编写 → 审查 fail → 修订 → �
 - `llm/`：LLM 网关、配置、Fake/OpenAI 兼容客户端
 - `schemas/`：消息信封、人类决策、工件引用
 - `orchestrator/`：状态机、校验、工件、审计、幂等、超时调度、只读统计报表
-- `artifacts/{workflow_id}/`：不可变工件
+- `artifacts/{workflow_id}/`：不可变工件；默认本地文件，S3 需显式开启
 - `artifacts/{workflow_id}/llm_traces/`：真实/Fake LLM 调用追踪
 - `logs/audit.jsonl`：审计日志
