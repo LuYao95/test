@@ -7,5 +7,6 @@ orchestrator:
   idempotency_store: sqlite
   runtime_store: sqlite
   artifact_store: local
+  workflow_parallel: serial
   audit_log: append_only
   mock_default: true

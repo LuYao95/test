@@ -22,6 +22,7 @@ from orchestrator.paths import CONFIG_DIR
 from orchestrator.real_agents import RealAgents
 from orchestrator.timeout import create_timeout_scheduler
 from orchestrator.validator import SchemaValidator
+from orchestrator.workflow_parallel import load_workflow_parallel_mode
 
 
 def load_config() -> dict[str, Any]:
@@ -38,6 +39,7 @@ class Runtime:
     audit_path: Path | None = None
     idempotency_path: Path | None = None
     timeout_path: Path | None = None
+    workflow_parallel: str | None = None
     reviewer_always_fail: bool = False
     llm_client: Optional[ChatClient] = None
     llm_config: Optional[LLMConfig] = None
@@ -52,6 +54,7 @@ class Runtime:
     config: dict[str, Any] = field(default_factory=load_config)
 
     def __post_init__(self) -> None:
+        self.workflow_parallel = load_workflow_parallel_mode(self.workflow_parallel)
         self.artifacts = create_artifact_store(self.artifacts_root)
         self.audit = AuditLog(self.audit_path)
         self.idempotency = create_idempotency_store(self.idempotency_path)

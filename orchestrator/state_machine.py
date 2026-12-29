@@ -15,6 +15,7 @@ from orchestrator.errors import AgentTimeout
 from orchestrator.human import ClarificationInvalid, validate_clarification_answers
 from orchestrator.runtime import Runtime
 from orchestrator.validator import SchemaValidationError
+from orchestrator.workflow_parallel import run_independent_steps
 
 
 class WorkflowState(TypedDict, total=False):
@@ -46,7 +47,7 @@ class Orchestrator:
         self.runtime.artifacts.claim_workflow(workflow_id)
         correlation_id = f"corr-{workflow_id}"
         doc_text = self._read_doc(doc_path)
-        doc_ref_obj = self.runtime.artifacts.write_text(
+        doc_ref_obj = self._write_text(
             workflow_id, "doc/v1/product_doc.md", doc_text, version="1"
         )
         ingested = make_envelope(
@@ -79,13 +80,83 @@ class Orchestrator:
             "agent_failed": False,
             "final_artifact_refs": [],
         }
-        result = self.graph.invoke(initial, {"recursion_limit": 50})
+        try:
+            result = self.graph.invoke(initial, {"recursion_limit": 50})
+        except Exception as exc:
+            if self.runtime.workflow_parallel == "parallel":
+                self.runtime.audit.write(
+                    "same_workflow_parallel_failed",
+                    workflow_id=workflow_id,
+                    correlation_id=correlation_id,
+                    reason=str(exc),
+                )
+            raise
         return result
 
     def _read_doc(self, doc_path: str) -> str:
         from pathlib import Path
 
         return Path(doc_path).read_text(encoding="utf-8")
+
+    def _write_text(
+        self,
+        workflow_id: str,
+        relative: str,
+        content: str,
+        version: str = "1",
+    ) -> dict[str, str]:
+        if self.runtime.workflow_parallel != "parallel":
+            return self.runtime.artifacts.write_text(workflow_id, relative, content, version=version)
+        results = run_independent_steps(
+            workflow_id,
+            [
+                (
+                    f"write:{relative}",
+                    lambda: self.runtime.artifacts.write_text(
+                        workflow_id, relative, content, version=version
+                    ),
+                ),
+                (
+                    f"heartbeat:{relative}",
+                    lambda: self._heartbeat_if_running(workflow_id),
+                ),
+            ],
+            mode="parallel",
+            audit=self.runtime.audit,
+        )
+        return results[0]
+
+    def _write_json(
+        self,
+        workflow_id: str,
+        relative: str,
+        payload: Any,
+        version: str = "1",
+    ) -> dict[str, str]:
+        if self.runtime.workflow_parallel != "parallel":
+            return self.runtime.artifacts.write_json(workflow_id, relative, payload, version=version)
+        results = run_independent_steps(
+            workflow_id,
+            [
+                (
+                    f"write:{relative}",
+                    lambda: self.runtime.artifacts.write_json(
+                        workflow_id, relative, payload, version=version
+                    ),
+                ),
+                (
+                    f"heartbeat:{relative}",
+                    lambda: self._heartbeat_if_running(workflow_id),
+                ),
+            ],
+            mode="parallel",
+            audit=self.runtime.audit,
+        )
+        return results[0]
+
+    def _heartbeat_if_running(self, workflow_id: str) -> bool:
+        self.runtime.timeout.heartbeat(workflow_id)
+        return True
 
     def _accept(self, envelope: dict[str, Any]) -> bool:
         self.runtime.validator.validate_envelope(envelope)
@@ -251,7 +322,7 @@ class Orchestrator:
             self._validate_agent("requirement_reviewer", output, workflow_id, correlation_id)
         except (AgentOutputInvalid, SchemaValidationError, AgentTimeout) as exc:
             return self._agent_failed(workflow_id, correlation_id, "requirement_reviewer", exc, "REQ_REVIEW_RUNNING")
-        artifact = self.runtime.artifacts.write_json(
+        artifact = self._write_json(
             workflow_id, "req_review/rr-001.json", output, version="1"
         )
         completed = make_envelope(
@@ -323,7 +394,7 @@ class Orchestrator:
                 "escalation_reason": f"clarification invalid: {exc}",
                 "state": "WAITING_CLARIFICATION",
             }
-        artifact = self.runtime.artifacts.write_json(
+        artifact = self._write_json(
             workflow_id,
             "clarification/cr-001.json",
             {"decision": decision, "answers": result.get("answers", [])},
@@ -415,7 +486,7 @@ class Orchestrator:
             self._validate_agent("test_case_writer", output, workflow_id, correlation_id)
         except (AgentOutputInvalid, SchemaValidationError, AgentTimeout) as exc:
             return self._agent_failed(workflow_id, correlation_id, "test_case_writer", exc, "CASE_GEN_RUNNING")
-        artifact = self.runtime.artifacts.write_json(
+        artifact = self._write_json(
             workflow_id, f"case_set/cs-001-v{version}.json", output, version=version
         )
         completed = make_envelope(
@@ -505,7 +576,7 @@ class Orchestrator:
                 rejection_reason=str(exc),
             )
             return self._agent_failed(workflow_id, correlation_id, "test_case_reviewer", exc, "CASE_REVIEW_RUNNING")
-        artifact = self.runtime.artifacts.write_json(
+        artifact = self._write_json(
             workflow_id, f"case_review/{output['review_id']}.json", output, version=str(attempt + 1)
         )
         completed = make_envelope(
@@ -564,7 +635,7 @@ class Orchestrator:
         result = self.runtime.human.accept(workflow_id, state.get("case_review") or {})
         decision = result["decision"]
         self.runtime.validator.validate("human_decision", decision)
-        artifact = self.runtime.artifacts.write_json(
+        artifact = self._write_json(
             workflow_id, f"human_decision/{decision['decision_id']}.json", decision, version="1"
         )
         provided = make_envelope(
@@ -612,7 +683,7 @@ class Orchestrator:
         result = self.runtime.human.escalate(workflow_id, reason, refs)
         decision = result["decision"]
         self.runtime.validator.validate("human_decision", decision)
-        artifact = self.runtime.artifacts.write_json(
+        artifact = self._write_json(
             workflow_id, f"human_decision/{decision['decision_id']}.json", decision, version="1"
         )
         provided = make_envelope(
@@ -640,7 +711,7 @@ class Orchestrator:
             "human_decision": (state.get("human_decision") or {}).get("decision"),
             "revision_attempt": state.get("revision_attempt", 0),
         }
-        artifact = self.runtime.artifacts.write_json(workflow_id, "final_report.json", report, version="1")
+        artifact = self._write_json(workflow_id, "final_report.json", report, version="1")
         completed = make_envelope(
             workflow_id=workflow_id,
             correlation_id=correlation_id,

@@ -20,6 +20,14 @@ class WorkflowExistsError(ValueError):
         super().__init__(f"workflow_id already exists and cannot be reused: {workflow_id}")
 
 
+class WorkflowParallelError(RuntimeError):
+    """Raised when same-workflow parallel execution fails."""
+
+
+class WorkflowParallelConfigError(ValueError):
+    """Raised when MAS_WORKFLOW_PARALLEL is invalid."""
+
+
 class AgentTimeout(TimeoutError):
     def __init__(self, role: str, timeout_seconds: float, attempts: int) -> None:
         self.role = role
