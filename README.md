@@ -7,11 +7,11 @@
 - 公开仓库：`https://github.com/LuYao95/test`
 - 当前开发分支：`master`
 - GitHub 默认分支是 `master`。远程 `main` 已删除；如需恢复，用删除前 commit `cb447e967e7e187c39bbc1a6b0aec799a9f7c4f2` 重建。不要把 `main` 当作当前代码入口。
-- 当前阶段基线 tag：`mvp-0.3.36-delete-main`，指向 `435bb39`
+- 当前阶段基线 tag：`mvp-0.3.38-s3-artifact-store-authorization`，指向 `2271ff4`
 - 发布候选基线：`mvp-0.3.22-pre-release-human-risk-acceptance` / `6c6a523`
-- 本项回滚点：`mvp-0.3.35-delete-main-authorization-close` / `62adf7b`
-- 功能回滚点：`mvp-0.3.34-delete-main-authorization` / `0727928`
-- 更早回滚点：`mvp-0.3.33-controlled-real-llm-ci-close` / `3c9a370`，`mvp-0.3.31-implementation-order-production-release-authorization-close` / `aefa1a8`，`mvp-0.3.29-second-prohibition-lift-production-release-decision-close` / `194430f`，`mvp-0.3.27-prohibition-lift-production-release-decision-close` / `7859580`，`mvp-0.3.25-version-freeze-release-decision-close` / `c1c9f00`，`mvp-0.3.23-pre-release-human-risk-acceptance-close` / `81d62b9`，`mvp-0.3.21-real-llm-stability-risk-list-close` / `6c46e6b`，`mvp-0.3.19-clarification-loop-stability-close` / `f5c7a63`，`mvp-0.3.17-wide-doc-negative-sampling-close` / `cc80307`，`mvp-0.3.15-core-pass-stability-close` / `fea019d`，`mvp-0.3.13-real-llm-integration-close` / `ab75393`，`mvp-0.3.9-audit-reporting-close` / `81ec7d8`，`mvp-0.3.7-timeout-baseline` / `888d158`，`mvp-0.3.6-parallel-runtime` / `d8dc641`，`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
+- 本项回滚点：`mvp-0.3.37-delete-main-close` / `327eb44`
+- 功能回滚点：`mvp-0.3.36-delete-main` / `435bb39`
+- 更早回滚点：`mvp-0.3.35-delete-main-authorization-close` / `62adf7b`，`mvp-0.3.33-controlled-real-llm-ci-close` / `3c9a370`，`mvp-0.3.31-implementation-order-production-release-authorization-close` / `aefa1a8`，`mvp-0.3.29-second-prohibition-lift-production-release-decision-close` / `194430f`，`mvp-0.3.27-prohibition-lift-production-release-decision-close` / `7859580`，`mvp-0.3.25-version-freeze-release-decision-close` / `c1c9f00`，`mvp-0.3.23-pre-release-human-risk-acceptance-close` / `81d62b9`，`mvp-0.3.21-real-llm-stability-risk-list-close` / `6c46e6b`，`mvp-0.3.19-clarification-loop-stability-close` / `f5c7a63`，`mvp-0.3.17-wide-doc-negative-sampling-close` / `cc80307`，`mvp-0.3.15-core-pass-stability-close` / `fea019d`，`mvp-0.3.13-real-llm-integration-close` / `ab75393`，`mvp-0.3.9-audit-reporting-close` / `81ec7d8`，`mvp-0.3.7-timeout-baseline` / `888d158`，`mvp-0.3.6-parallel-runtime` / `d8dc641`，`mvp-0.3.5-d1-runtime` / `1bcbf26`，`mvp-0.3.4-real-hardening` / `a7bd9a8`
 - 不要把 `.env`、`artifacts/`、`logs/`、完整 `raw_output` 提交进仓库
 
 ## 角色
